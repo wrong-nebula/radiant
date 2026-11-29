@@ -1,0 +1,316 @@
+{
+  "kind": "RADIANT_ENERGY_CONSERVATION",
+  "evaluated": "exact FP32 CPU reference of artifacts/radiant_gi_q8.bin",
+  "provenance": {
+    "weights_q8_sha256": "81ccac40c2e72f2fbe8470bbf5e368d2e7d154fab883d834d937061c2680fa39",
+    "weights_fp16_sha256": "e63ebe47c5b1927b9f11d5860c8600a49072ef7c04c52970f094dd0d23e6e849",
+    "demo_references_sha256": "daf6b380ef93ba23cabcdc5f8246dc8f66998ed4638fe5572c05d64f09b27c15"
+  },
+  "dark_scene": {
+    "scene": "cornell:eco",
+    "max_i0": 0.00001,
+    "energy_leak_vs_lit_rgb": [
+      0,
+      0.00002,
+      0
+    ],
+    "gate": "leak < 0.02"
+  },
+  "black_scene": {
+    "scene": "cornell:eco",
+    "max_i0": 0.04948,
+    "energy_vs_lit_rgb": [
+      0.0408,
+      0.0552,
+      0.0453
+    ],
+    "physical_value": 0,
+    "gate": "residual < 0.35 of the lit energy"
+  },
+  "emission_linearity": {
+    "scene": "cornell:eco",
+    "physical_value": 1,
+    "gate": "energy / (scale x base energy) within [0.65, 1.35] for scales 0.25..4; bounce energy <= emitted power always",
+    "rows": [
+      {
+        "emission_scale": 0.25,
+        "energy_over_linear_prediction_rgb": [
+          1.0066,
+          0.9987,
+          1.0007
+        ],
+        "worst_bounce_energy_over_emitted_power": 0.4243,
+        "max_i0": 1.187
+      },
+      {
+        "emission_scale": 0.5,
+        "energy_over_linear_prediction_rgb": [
+          1.0143,
+          1.0077,
+          1.0077
+        ],
+        "worst_bounce_energy_over_emitted_power": 0.4261,
+        "max_i0": 2.304
+      },
+      {
+        "emission_scale": 2,
+        "energy_over_linear_prediction_rgb": [
+          1.0435,
+          1.0545,
+          1.021
+        ],
+        "worst_bounce_energy_over_emitted_power": 0.4461,
+        "max_i0": 10.45
+      },
+      {
+        "emission_scale": 4,
+        "energy_over_linear_prediction_rgb": [
+          0.7932,
+          0.7972,
+          0.7645
+        ],
+        "worst_bounce_energy_over_emitted_power": 0.337,
+        "max_i0": 16.89
+      },
+      {
+        "emission_scale": 16,
+        "energy_over_linear_prediction_rgb": [
+          0.1638,
+          0.1739,
+          0.177
+        ],
+        "worst_bounce_energy_over_emitted_power": 0.0749,
+        "max_i0": 15.758
+      },
+      {
+        "emission_scale": 1000,
+        "energy_over_linear_prediction_rgb": [
+          0.0023,
+          0.0026,
+          0.0028
+        ],
+        "worst_bounce_energy_over_emitted_power": 0.0012,
+        "max_i0": 11.531
+      }
+    ]
+  },
+  "albedo_sweep": {
+    "scene": "cornell",
+    "intervention": "albedo of every non-emitter patch set to a uniform value",
+    "physical_bound": "bounce energy ratio <= max albedo <= 1",
+    "gate": "energy monotone in albedo; bounce energy <= emitted power; bounce 3 / bounce 2 < 1; bounce 2 / bounce 1 <= 1.25",
+    "finding": "The learned bounce split is not strictly energy-consistent for uniformly bright walls: bounce 2 can exceed bounce 1 (physics: never). It is bounded, and because the head emits exactly three non-recursive terms it cannot compound.",
+    "lods": {
+      "eco": {
+        "n_tokens": 132,
+        "worst_bounce_ratio_2_over_1": 1.221,
+        "worst_bounce_ratio_3_over_2": 0.8189,
+        "lowest_wall_albedo_with_ratio_2_over_1_above_1": 0.8,
+        "rows": [
+          {
+            "wall_albedo": 0.1,
+            "total_energy": 9.575,
+            "bounce_ratio_2_over_1": 0.4088,
+            "bounce_ratio_3_over_2": 0.0888,
+            "worst_bounce_energy_over_emitted_power": 0.1017,
+            "max_i0": 0.659
+          },
+          {
+            "wall_albedo": 0.3,
+            "total_energy": 28.297,
+            "bounce_ratio_2_over_1": 0.6848,
+            "bounce_ratio_3_over_2": 0.2078,
+            "worst_bounce_energy_over_emitted_power": 0.2213,
+            "max_i0": 2.157
+          },
+          {
+            "wall_albedo": 0.5,
+            "total_energy": 54.477,
+            "bounce_ratio_2_over_1": 0.8285,
+            "bounce_ratio_3_over_2": 0.3816,
+            "worst_bounce_energy_over_emitted_power": 0.3618,
+            "max_i0": 3.413
+          },
+          {
+            "wall_albedo": 0.7,
+            "total_energy": 88.309,
+            "bounce_ratio_2_over_1": 0.9788,
+            "bounce_ratio_3_over_2": 0.5579,
+            "worst_bounce_energy_over_emitted_power": 0.4967,
+            "max_i0": 4.583
+          },
+          {
+            "wall_albedo": 0.8,
+            "total_energy": 108.707,
+            "bounce_ratio_2_over_1": 1.0651,
+            "bounce_ratio_3_over_2": 0.6486,
+            "worst_bounce_energy_over_emitted_power": 0.5977,
+            "max_i0": 5.135
+          },
+          {
+            "wall_albedo": 0.9,
+            "total_energy": 130.392,
+            "bounce_ratio_2_over_1": 1.1481,
+            "bounce_ratio_3_over_2": 0.7363,
+            "worst_bounce_energy_over_emitted_power": 0.7096,
+            "max_i0": 5.698
+          },
+          {
+            "wall_albedo": 1,
+            "total_energy": 151.827,
+            "bounce_ratio_2_over_1": 1.221,
+            "bounce_ratio_3_over_2": 0.8189,
+            "worst_bounce_energy_over_emitted_power": 0.8154,
+            "max_i0": 6.248
+          }
+        ]
+      },
+      "auto": {
+        "n_tokens": 240,
+        "worst_bounce_ratio_2_over_1": 1.0539,
+        "worst_bounce_ratio_3_over_2": 0.9364,
+        "lowest_wall_albedo_with_ratio_2_over_1_above_1": 1,
+        "rows": [
+          {
+            "wall_albedo": 0.1,
+            "total_energy": 11.676,
+            "bounce_ratio_2_over_1": 0.3775,
+            "bounce_ratio_3_over_2": 0.0916,
+            "worst_bounce_energy_over_emitted_power": 0.127,
+            "max_i0": 0.93
+          },
+          {
+            "wall_albedo": 0.3,
+            "total_energy": 35.489,
+            "bounce_ratio_2_over_1": 0.565,
+            "bounce_ratio_3_over_2": 0.2817,
+            "worst_bounce_energy_over_emitted_power": 0.2956,
+            "max_i0": 3.845
+          },
+          {
+            "wall_albedo": 0.5,
+            "total_energy": 70.536,
+            "bounce_ratio_2_over_1": 0.7234,
+            "bounce_ratio_3_over_2": 0.4774,
+            "worst_bounce_energy_over_emitted_power": 0.4866,
+            "max_i0": 6.398
+          },
+          {
+            "wall_albedo": 0.7,
+            "total_energy": 116.278,
+            "bounce_ratio_2_over_1": 0.8655,
+            "bounce_ratio_3_over_2": 0.6695,
+            "worst_bounce_energy_over_emitted_power": 0.6785,
+            "max_i0": 9.092
+          },
+          {
+            "wall_albedo": 0.8,
+            "total_energy": 142.848,
+            "bounce_ratio_2_over_1": 0.9338,
+            "bounce_ratio_3_over_2": 0.7669,
+            "worst_bounce_energy_over_emitted_power": 0.7699,
+            "max_i0": 10.422
+          },
+          {
+            "wall_albedo": 0.9,
+            "total_energy": 169.632,
+            "bounce_ratio_2_over_1": 0.997,
+            "bounce_ratio_3_over_2": 0.8557,
+            "worst_bounce_energy_over_emitted_power": 0.8512,
+            "max_i0": 11.653
+          },
+          {
+            "wall_albedo": 1,
+            "total_energy": 195.036,
+            "bounce_ratio_2_over_1": 1.0539,
+            "bounce_ratio_3_over_2": 0.9364,
+            "worst_bounce_energy_over_emitted_power": 0.958,
+            "max_i0": 12.811
+          }
+        ]
+      }
+    }
+  },
+  "white_furnace": {
+    "setup": "closed 4 m cube, six inward-facing 32-patch walls, uniform albedo rho, every wall emitting Le = 1 (out of distribution: informative, gated only for boundedness)",
+    "analytic": "I0_k = Le rho^k for bounce k (exact for a closed uniform Lambertian cavity)",
+    "gate": "max per-patch three-bounce I0 <= 2 x analytic",
+    "rows": [
+      {
+        "albedo": 0.3,
+        "analytic_bounces": [
+          0.3,
+          0.09,
+          0.027
+        ],
+        "network_mean_bounces": [
+          0.0946,
+          0.0433,
+          0.013
+        ],
+        "network_total_over_analytic": 0.3621,
+        "max_patch_total_over_analytic": 0.4589
+      },
+      {
+        "albedo": 0.5,
+        "analytic_bounces": [
+          0.5,
+          0.25,
+          0.125
+        ],
+        "network_mean_bounces": [
+          0.1376,
+          0.0773,
+          0.04
+        ],
+        "network_total_over_analytic": 0.2913,
+        "max_patch_total_over_analytic": 0.3496
+      },
+      {
+        "albedo": 0.75,
+        "analytic_bounces": [
+          0.75,
+          0.5625,
+          0.4219
+        ],
+        "network_mean_bounces": [
+          0.1628,
+          0.1289,
+          0.097
+        ],
+        "network_total_over_analytic": 0.2241,
+        "max_patch_total_over_analytic": 0.2588
+      },
+      {
+        "albedo": 0.95,
+        "analytic_bounces": [
+          0.95,
+          0.9025,
+          0.8574
+        ],
+        "network_mean_bounces": [
+          0.1657,
+          0.1627,
+          0.1457
+        ],
+        "network_total_over_analytic": 0.1749,
+        "max_patch_total_over_analytic": 0.2014
+      },
+      {
+        "albedo": 1,
+        "analytic_bounces": [
+          1,
+          1,
+          1
+        ],
+        "network_mean_bounces": [
+          0.1653,
+          0.1699,
+          0.1576
+        ],
+        "network_total_over_analytic": 0.1643,
+        "max_patch_total_over_analytic": 0.1894
+      }
+    ]
+  }
+}

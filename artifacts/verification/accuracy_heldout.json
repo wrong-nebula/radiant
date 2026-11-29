@@ -1,0 +1,99 @@
+{
+  "kind": "RADIANT_ACCURACY_HELDOUT_SUBSET",
+  "evaluated": "exact FP32 CPU reference of artifacts/radiant_gi_q8.bin",
+  "gates": {
+    "psnr_db_min": 28,
+    "color_bleed_r_min": 0.92
+  },
+  "provenance": {
+    "weights_q8_sha256": "81ccac40c2e72f2fbe8470bbf5e368d2e7d154fab883d834d937061c2680fa39",
+    "weights_fp16_sha256": "e63ebe47c5b1927b9f11d5860c8600a49072ef7c04c52970f094dd0d23e6e849",
+    "demo_references_sha256": "daf6b380ef93ba23cabcdc5f8246dc8f66998ed4638fe5572c05d64f09b27c15"
+  },
+  "uniform32": {
+    "scenes_evaluated": 12,
+    "scenes_in_bundle": 256,
+    "scene_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      11,
+      12,
+      15,
+      28,
+      30
+    ],
+    "tokens": 5824,
+    "psnr_db": 31.89,
+    "color_bleed_r": 0.9963,
+    "sh_rmse": 0.0491,
+    "int8_vs_fp16_weights_sh_rmse": 0.00144,
+    "per_topology": [
+      {
+        "topology": "unseen_diagonal_gallery",
+        "scenes": 3,
+        "psnr_db": 32.14
+      },
+      {
+        "topology": "unseen_split_doorway",
+        "scenes": 3,
+        "psnr_db": 31.89
+      },
+      {
+        "topology": "unseen_cornell_sculptural",
+        "scenes": 3,
+        "psnr_db": 32.82
+      },
+      {
+        "topology": "unseen_vaulted_atrium",
+        "scenes": 3,
+        "psnr_db": 31.2
+      }
+    ]
+  },
+  "distance_lod": {
+    "scenes_evaluated": 8,
+    "scenes_in_bundle": 128,
+    "scene_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      9
+    ],
+    "tokens": 4292,
+    "psnr_db": 31.62,
+    "color_bleed_r": 0.9959,
+    "sh_rmse": 0.0463,
+    "int8_vs_fp16_weights_sh_rmse": 0.00149,
+    "per_topology": [
+      {
+        "topology": "unseen_split_doorway",
+        "scenes": 2,
+        "psnr_db": 31.32
+      },
+      {
+        "topology": "unseen_diagonal_gallery",
+        "scenes": 2,
+        "psnr_db": 32.57
+      },
+      {
+        "topology": "unseen_cornell_sculptural",
+        "scenes": 2,
+        "psnr_db": 32.66
+      },
+      {
+        "topology": "unseen_vaulted_atrium",
+        "scenes": 2,
+        "psnr_db": 30.32
+      }
+    ]
+  }
+}

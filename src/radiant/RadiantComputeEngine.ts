@@ -16,6 +16,8 @@ import {
   TOKEN_STRIDE,
 } from './shMath.ts';
 import { combineBounceSH, runRadiantCPU, unpackRDG8ToCanonicalF32, unpackRDGIWeightsF32 } from './cpuFallback.ts';
+import { type ForwardMacCount, type ForwardStep, RadiantForwardV4, countForwardMacs, encodeForwardSteps } from './forwardV4.ts';
+import { GpuTimer, type GpuStageTiming } from './gpuTimer.ts';
 import {
   WGSL_BUILD_SE3_QKV_FUSED,
   WGSL_LINEAR_F32,
@@ -860,6 +862,40 @@ export class RadiantComputeEngine {
   public activeTokenCount = 0;
   public bounceCount = 3.0;
   public lastComputeMs = 0;
+  /** True GPU execution time of the last forward pass from `timestamp-query` (-1 when timing is off). */
+  public lastGpuMs = -1;
+  /** GPU time from the first pass begin to the last pass end (includes inter-pass gaps in per-stage mode). */
+  public lastGpuSpanMs = -1;
+  public lastGpuStages: GpuStageTiming[] = [];
+  private gpuTimer: GpuTimer | null = null;
+  private profileStages = false;
+  /**
+   * Compute kernel generation: 'v4' = matrix-form half-float kernels (needs `shader-f16`),
+   * 'v3' = previous Q8.F16 / FP16 tiled kernels. Falls back to 'v3' automatically when v4 is unavailable.
+   */
+  public kernelMode: 'v4' | 'v3' = 'v4';
+  private v4: RadiantForwardV4 | null = null;
+  private v4Ready: Promise<void> | null = null;
+  /**
+   * GPU-time budget per rendered frame in milliseconds (0 = off: one forward pass per update).
+   * When > 0 (v4 kernels only) a forward pass is split into slices of at most this much GPU time,
+   * one slice per frame; the published GI switches atomically when the last slice lands. Per-frame
+   * GI cost drops to the budget at the price of `lastSliceGpuMs.length` frames of update latency.
+   */
+  public frameBudgetMs = 0;
+  /** Awaited between slices; defaults to requestAnimationFrame (setTimeout where unavailable). */
+  public frameYield: () => Promise<void> = () =>
+    new Promise<void>((resolve) => {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
+      else setTimeout(resolve, 0);
+    });
+  /** GPU time of each slice of the last frame-budgeted forward pass (empty when not sliced / untimed). */
+  public lastSliceGpuMs: number[] = [];
+  public lastSliceCount = 0;
+  /** Measured-over-predicted slice cost (EMA); adapts the built-in M1 cost model to the actual GPU. */
+  private sliceCostScale = 1.0;
+  /** Bookkeeping of the last GPU forward pass (kernel path, dispatch count, exact MAC count). */
+  public lastForwardInfo: { kernels: 'v4' | 'v3'; dispatches: number; macs: number; stemCached: boolean } | null = null;
   public lastLocalSH: Float32Array = new Float32Array(0);
   public lastRawBounces: Float32Array = new Float32Array(0);
   public lastWorldTokens: Float32Array = new Float32Array(0);
@@ -1022,15 +1058,255 @@ export class RadiantComputeEngine {
     });
   }
 
+  /**
+   * Record true GPU execution time (WebGPU `timestamp-query`) for every forward pass into `lastGpuMs`.
+   * With `perStage = true` each kernel dispatch runs in its own timed pass (`lastGpuStages`), which adds
+   * pass-boundary overhead, so use it for profiling only. Returns false when the device lacks the feature.
+   */
+  public enableGpuTiming(perStage = false): boolean {
+    if (!this.device || !GpuTimer.isSupported(this.device)) return false;
+    if (!this.gpuTimer) this.gpuTimer = new GpuTimer(this.device, 256);
+    this.profileStages = perStage;
+    return true;
+  }
+
+  public disableGpuTiming(): void {
+    this.gpuTimer?.destroy();
+    this.gpuTimer = null;
+    this.profileStages = false;
+    this.lastGpuMs = -1;
+    this.lastGpuSpanMs = -1;
+    this.lastGpuStages = [];
+  }
+
+  /** Kernel generation the next GPU forward pass will use. */
+  public get activeKernels(): 'v4' | 'v3' | 'cpu' {
+    if (this.isCPUFallback || !this.device) return 'cpu';
+    return this.kernelMode === 'v4' && this.v4 ? 'v4' : 'v3';
+  }
+
+  /** Exact multiply-accumulate count of one forward pass at `nTokens` (GEMMs + attention). */
+  public forwardMacs(nTokens: number): ForwardMacCount | null {
+    return this.header ? countForwardMacs(this.header, nTokens) : null;
+  }
+
+  /** Tuning hook for the v4 attention kernel (key blocks per tile, workgroup size). */
+  public setAttentionTuning(tileBlocks: 1 | 2 | 4 = 1, workgroupSize = 0, split: 0 | 1 | 2 | 4 = 0): void {
+    if (this.v4) {
+      this.v4.attentionTileBlocks = tileBlocks;
+      this.v4.attentionWorkgroupSize = workgroupSize;
+      this.v4.attentionSplit = split;
+    }
+  }
+
+  /** Enable/disable reuse of stem + layer-0 projections while token intrinsics are unchanged (v4 only). */
+  public setStemCacheEnabled(enabled: boolean): void {
+    if (this.v4) {
+      this.v4.stemCacheEnabled = enabled;
+      this.v4.invalidateStemCache();
+    }
+  }
+
+  /**
+   * Predicted GPU cost of one dispatch in microseconds (calibrated on Apple M1 Metal 3; rescaled
+   * online by `sliceCostScale` from measured slice timings).
+   */
+  private _estimateStepUs(step: ForwardStep, nTokens: number): number {
+    switch (step.label) {
+      case 'attn':
+        return 12 + step.macs / 0.33e6;
+      case 'fc2':
+        return 20 + step.macs / 0.56e6;
+      case 'fc1':
+      case 'qkvProj':
+      case 'wO':
+      case 'stem2':
+      case 'head1':
+        return 18 + step.macs / 0.7e6;
+      case 'qkvBuild':
+        return 8 + nTokens * 0.1;
+      default:
+        return 10;
+    }
+  }
+
+  /** Greedy packing of consecutive dispatches into slices whose predicted GPU time fits the budget. */
+  private _planSlices(steps: ForwardStep[], nTokens: number, budgetMs: number): number[] {
+    // Pack to 65% of the budget: measured slice times spread about +-35% around the prediction
+    // (GPU power state, concurrent rendering), and the budget is meant as a ceiling, not an average.
+    const limitUs = budgetMs * 1000 * 0.65;
+    const bounds: number[] = [0];
+    let acc = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const us = this._estimateStepUs(steps[i], nTokens) * this.sliceCostScale;
+      if (acc > 0 && acc + us > limitUs) {
+        bounds.push(i);
+        acc = 0;
+      }
+      acc += us;
+    }
+    bounds.push(steps.length);
+    return bounds;
+  }
+
+  /** Frame-budgeted v4 forward pass: one GPU slice per frame, atomic publish with the final slice. */
+  private async _runSlicedV4(
+    v4: RadiantForwardV4,
+    tokens: Float32Array,
+    nTokens: number,
+    effBounces: number,
+    updateWorldStorage: boolean,
+    readback: boolean,
+    objectRanges: ObjectPatchRange[] | null,
+  ): Promise<Float32Array> {
+    const device = this.device!;
+    const t0 = performance.now();
+    const { isMultiBounce } = this.header;
+    device.queue.writeBuffer(this.tokensBuf, 0, tokens.buffer, tokens.byteOffset, nTokens * TOKEN_STRIDE * 4);
+    if (!this.cachedBGs) this._rebuildBindGroups();
+    const bgs = this.cachedBGs!;
+    const threeDstBuf: GPUBuffer | undefined =
+      updateWorldStorage && !readback && !this.useTextureLookup
+        ? this.rendererBackend?.get?.(this.worldPatchStorage)?.buffer
+        : undefined;
+    const useZeroReadback = Boolean(threeDstBuf);
+
+    const steps = v4.plan(tokens, nTokens);
+    const bounds = this._planSlices(steps, nTokens, this.frameBudgetMs);
+    const nSlices = bounds.length - 1;
+    const timer = this.gpuTimer;
+    const sliceMs: number[] = [];
+    const slicePredUs: number[] = [];
+    for (let s = 0; s < nSlices; s++) {
+      let us = 0;
+      for (let i = bounds[s]; i < bounds[s + 1]; i++) us += this._estimateStepUs(steps[i], nTokens);
+      slicePredUs.push(us);
+    }
+    const outBytes = nTokens * SH_STRIDE * 4;
+
+    for (let s = 0; s < nSlices; s++) {
+      const last = s === nSlices - 1;
+      const enc = device.createCommandEncoder();
+      const timed = timer && !timer.busy ? timer : null;
+      timed?.reset();
+      const pass = timed ? timed.beginPass(enc, `slice${s}`) : enc.beginComputePass();
+      encodeForwardSteps(pass, steps, bounds[s], bounds[s + 1]);
+      if (last) {
+        // Decode / pack parameters are written right before the final slice so an interleaved
+        // setBounceCount() cannot leave stale values in the shared parameter ring.
+        const base0 = 0;
+        this.paramsCPU[base0 + 0] = nTokens >>> 0;
+        this.paramsCPU[base0 + 1] = isMultiBounce ? 1 : 0;
+        this.paramsCPUF32[base0 + 2] = effBounces;
+        this.paramsCPU[base0 + 3] = 0;
+        const base1 = this.PARAM_STRIDE_BYTES >> 2;
+        this.paramsCPU[base1 + 0] = Math.min(nTokens, MAX_RENDER_PATCHES) >>> 0;
+        this.paramsCPU[base1 + 1] = 0;
+        this.paramsCPU[base1 + 2] = 0;
+        this.paramsCPU[base1 + 3] = 0;
+        device.queue.writeBuffer(this.paramsRingBuf, 0, this.paramsCPU.buffer, 0, this.PARAM_STRIDE_BYTES * 2);
+        pass.setPipeline(this.pipeDecode);
+        pass.setBindGroup(0, bgs.decode, [0]);
+        pass.dispatchWorkgroups(Math.ceil(nTokens / 64), 1, 1);
+        if (useZeroReadback) {
+          pass.setPipeline(this.pipePackWorldSH);
+          pass.setBindGroup(0, bgs.packWorldSH, [this.PARAM_STRIDE_BYTES]);
+          pass.dispatchWorkgroups(Math.ceil(Math.min(nTokens, MAX_RENDER_PATCHES) / 64), 1, 1);
+        }
+      }
+      pass.end();
+      if (last) {
+        if (useZeroReadback && threeDstBuf) {
+          const packBytes = Math.min(nTokens, MAX_RENDER_PATCHES) * WORLD_PATCH_VEC4S * 4 * 4;
+          enc.copyBufferToBuffer(this.worldPatchGpuBuf, 0, threeDstBuf, 0, packBytes);
+        } else {
+          enc.copyBufferToBuffer(this.shOutBuf, 0, this.readbackBuf, 0, outBytes);
+        }
+      }
+      timed?.resolve(enc);
+      device.queue.submit([enc.finish()]);
+      const timing = timed ? timed.read().then((t) => sliceMs.push(t.totalMs)) : Promise.resolve();
+      if (!last) await Promise.all([this.frameYield(), timing]);
+      else await timing;
+    }
+    v4.commitStemCache();
+
+    let macs = 0;
+    for (const st of steps) macs += st.macs;
+    this.lastForwardInfo = { kernels: 'v4', dispatches: steps.length + (useZeroReadback ? 2 : 1), macs, stemCached: v4.lastPlanUsedStemCache };
+    this.lastSliceCount = nSlices;
+    this.lastSliceGpuMs = sliceMs;
+    if (sliceMs.length === nSlices) {
+      let total = 0;
+      for (const ms of sliceMs) total += ms;
+      this.lastGpuMs = total;
+      this.lastGpuSpanMs = total;
+      this.lastGpuStages = sliceMs.map((ms, i) => ({ label: `slice${i}`, ms }));
+      // Adapt the cost model with the MEDIAN measured/predicted ratio: a slice whose timing window
+      // overlaps unrelated GPU work (e.g. the renderer's shadow passes) must not shrink every slice.
+      const ratios = sliceMs.map((ms, i) => (ms * 1000) / Math.max(slicePredUs[i], 1)).sort((a, b) => a - b);
+      const median = ratios[ratios.length >> 1];
+      this.sliceCostScale = Math.min(3, Math.max(0.5, 0.7 * this.sliceCostScale + 0.3 * median));
+    }
+
+    if (useZeroReadback) {
+      await device.queue.onSubmittedWorkDone();
+      this.lastComputeMs = performance.now() - t0;
+      this.activeTokenCount = nTokens;
+      this.lastWorldTokens = new Float32Array(tokens.subarray(0, nTokens * TOKEN_STRIDE));
+      return this.lastLocalSH;
+    }
+    await this.readbackBuf.mapAsync(GPUMapMode.READ, 0, outBytes);
+    const result = new Float32Array(new Float32Array(this.readbackBuf.getMappedRange(0, outBytes)));
+    this.readbackBuf.unmap();
+    this.lastComputeMs = performance.now() - t0;
+    this.activeTokenCount = nTokens;
+    this.lastLocalSH = result;
+    this.lastWorldTokens = new Float32Array(tokens.subarray(0, nTokens * TOKEN_STRIDE));
+    if (updateWorldStorage) this.uploadWorldSHToTSL(tokens, result, nTokens, null, objectRanges);
+    return result;
+  }
+
+  private _initV4(weights: Float32Array, layout: WeightLayout): void {
+    if (this.v4) {
+      this.v4.destroy();
+      this.v4 = null;
+    }
+    this.v4Ready = null;
+    const device = this.device;
+    if (!device || !this.hasF16) return;
+    device.pushErrorScope('validation');
+    try {
+      const v4 = new RadiantForwardV4(device, this.header, weights, layout, WGSL_CENTROID);
+      for (const n of [48, 128, 256]) v4.warmPipelines(n);
+      this.v4 = v4;
+      if (this.maxTokens > 0) v4.configure(this.maxTokens, this.tokensBuf, this.rawHeadBuf);
+    } catch (err) {
+      console.warn('[RadiantComputeEngine] v4 kernel init failed, using v3 kernels:', err);
+      this.v4 = null;
+    }
+    this.v4Ready = device.popErrorScope().then((err) => {
+      if (err) {
+        console.warn('[RadiantComputeEngine] v4 kernel validation failed, using v3 kernels:', err.message);
+        this.v4?.destroy();
+        this.v4 = null;
+      }
+    });
+  }
+
   public get isWeightsLoaded(): boolean {
     return this.isCPUFallback ? (this.cpuWeightsF32 !== null || this.cpuWorker !== null) : this.weightsBuf !== null;
   }
 
   public static async createStandalone(weightsUrlOrBuffer: string | ArrayBuffer): Promise<RadiantComputeEngine> {
     if (!navigator.gpu) throw new Error('WebGPU navigator.gpu unavailable');
-    const adapter = await navigator.gpu.requestAdapter();
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) throw new Error('No WebGPU GPUAdapter available');
-    const device = await adapter.requestDevice();
+    const requiredFeatures: GPUFeatureName[] = [];
+    for (const f of ['shader-f16', 'timestamp-query'] as GPUFeatureName[]) {
+      if (adapter.features.has(f)) requiredFeatures.push(f);
+    }
+    const device = await adapter.requestDevice({ requiredFeatures });
     const engine = new RadiantComputeEngine(device);
     if (typeof weightsUrlOrBuffer === 'string') {
       await engine.loadWeightsFromUrl(weightsUrlOrBuffer);
@@ -1303,6 +1579,7 @@ export class RadiantComputeEngine {
     this.cachedBGs = null;
     this._ensureCapacity(MAX_RENDER_PATCHES);
     this._rebuildBindGroups();
+    this._initV4(unpackRDGIWeightsF32(buffer), this.layout);
   }
 
   private _loadRDG8Buffer(buffer: ArrayBuffer, dv: DataView): void {
@@ -1411,6 +1688,13 @@ export class RadiantComputeEngine {
     this.cachedBGs = null;
     this._ensureCapacity(MAX_RENDER_PATCHES);
     this._rebuildBindGroups();
+    if (this.hasF16) {
+      const canonical = unpackRDG8ToCanonicalF32(buffer, this.header, q8U32Len, f32Len);
+      this.layout = canonical.layout;
+      this._initV4(canonical.weights, canonical.layout);
+    } else {
+      this._initV4(new Float32Array(0), this.layout);
+    }
   }
 
   private _rebuildBindGroups(): void {
@@ -1515,6 +1799,7 @@ export class RadiantComputeEngine {
       usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
     });
     this._rebuildBindGroups();
+    if (this.v4) this.v4.configure(this.maxTokens, this.tokensBuf, this.rawHeadBuf);
   }
 
   /**
@@ -1659,6 +1944,13 @@ export class RadiantComputeEngine {
       }
       if (!this.weightsBuf) return new Float32Array(nTokens * SH_STRIDE);
       this._ensureCapacity(nTokens);
+      if (this.v4Ready) await this.v4Ready;
+      const v4 = this.kernelMode === 'v4' ? this.v4 : null;
+      if (v4 && this.frameBudgetMs > 0) {
+        return await this._runSlicedV4(v4, tokens, nTokens, effBounces, updateWorldStorage, readback, objectRanges);
+      }
+      this.lastSliceGpuMs = [];
+      this.lastSliceCount = 0;
 
       const t0 = performance.now();
       const { dModel, nHeads, nLayers, dFF, posScale, hasAreaPrior, isMultiBounce } = this.header;
@@ -1706,11 +1998,56 @@ export class RadiantComputeEngine {
 
       // Single command encoder for the ENTIRE 9-layer Transformer!
       const enc = this.device.createCommandEncoder();
+      const timer = this.gpuTimer && !this.gpuTimer.busy ? this.gpuTimer : null;
+      const perStage = Boolean(timer) && this.profileStages;
+      timer?.reset();
+      const beginPass = (label: string): GPUComputePassEncoder =>
+        timer ? timer.beginPass(enc, label) : enc.beginComputePass();
       const wgTok32 = Math.ceil(nTokens / 32);
       const wgTok64 = Math.ceil(nTokens / 64);
       const wgQKV = Math.ceil((nTokens * nHeads) / 64);
 
-      if (this.isQ8Turbo && this.q8Layout) {
+      if (v4) {
+        // v4: matrix-form half-float kernels (flat dispatch plan)
+        const steps = v4.plan(tokens, nTokens);
+        const offDecode = pushDecode(nTokens, isMultiBounce, effBounces);
+        const offPack = useZeroReadback ? pushU32(Math.min(nTokens, MAX_RENDER_PATCHES), 0, 0, 0) : 0;
+        this.device.queue.writeBuffer(this.paramsRingBuf, 0, this.paramsCPU.buffer, 0, slot * this.PARAM_STRIDE_BYTES);
+
+        let pass = beginPass(perStage ? steps[0].label : 'forward');
+        for (let i = 0; i < steps.length; i++) {
+          if (perStage && i > 0) {
+            pass.end();
+            pass = beginPass(steps[i].label);
+          }
+          encodeForwardSteps(pass, steps, i, i + 1);
+        }
+        if (perStage) {
+          pass.end();
+          pass = beginPass('decode');
+        }
+        pass.setPipeline(this.pipeDecode);
+        pass.setBindGroup(0, bgs.decode, [offDecode]);
+        pass.dispatchWorkgroups(wgTok64, 1, 1);
+        if (useZeroReadback) {
+          if (perStage) {
+            pass.end();
+            pass = beginPass('packWorldSH');
+          }
+          pass.setPipeline(this.pipePackWorldSH);
+          pass.setBindGroup(0, bgs.packWorldSH, [offPack]);
+          pass.dispatchWorkgroups(Math.ceil(Math.min(nTokens, MAX_RENDER_PATCHES) / 64), 1, 1);
+        }
+        pass.end();
+        let macs = 0;
+        for (const st of steps) macs += st.macs;
+        this.lastForwardInfo = {
+          kernels: 'v4',
+          dispatches: steps.length + (useZeroReadback ? 2 : 1),
+          macs,
+          stemCached: v4.lastPlanUsedStemCache,
+        };
+      } else if (this.isQ8Turbo && this.q8Layout) {
         const QL = this.q8Layout;
         const offCentroid = pushU32(nTokens, 0, 0, 0);
         const offPrep = pushPrep(nTokens, posScale, hasAreaPrior);
@@ -1737,7 +2074,12 @@ export class RadiantComputeEngine {
 
         this.device.queue.writeBuffer(this.paramsRingBuf, 0, this.paramsCPU.buffer, 0, slot * this.PARAM_STRIDE_BYTES);
 
-        const pass = enc.beginComputePass();
+        let pass = beginPass(perStage ? 'centroid' : 'forward');
+        const stage = (label: string): void => {
+          if (!perStage) return;
+          pass.end();
+          pass = beginPass(label);
+        };
         const dispatchQ8 = (bindGroup: GPUBindGroup, dynOff: number, outDim: number) => {
           pass.setPipeline(this.pipeLinearQ8);
           pass.setBindGroup(0, bindGroup, [dynOff]);
@@ -1748,59 +2090,75 @@ export class RadiantComputeEngine {
         pass.setBindGroup(0, bgs.centroid, [offCentroid]);
         pass.dispatchWorkgroups(1, 1, 1);
 
+        stage('prep');
         pass.setPipeline(this.pipePrep);
         pass.setBindGroup(0, bgs.prep, [offPrep]);
         pass.dispatchWorkgroups(wgTok64, 1, 1);
 
+        stage('stem1');
         pass.setPipeline(this.pipeLinearF32);
         pass.setBindGroup(0, bgs.q8Stem1!, [offStem1]);
         pass.dispatchWorkgroups(Math.ceil(dModel / 64), nTokens, 1);
 
+        stage('stem2');
         dispatchQ8(bgs.q8Stem2!, offStem2, dModel);
 
         for (let l = 0; l < nLayers; l++) {
           const s = layerSlots[l];
+          stage('rms1');
           pass.setPipeline(this.pipeRMSF32);
           pass.setBindGroup(0, bgs.q8RmsX!, [s.rms1]);
           pass.dispatchWorkgroups(nTokens, 1, 1);
 
           // Single fused QKV+Geo projection (5 dispatches -> 1!)
+          stage('qkvProj');
           dispatchQ8(bgs.q8QkvGeo!, s.qkvGeo, qkvOutDim);
 
           // Single fused Q+K+V builder (2 dispatches -> 1!)
+          stage('qkvBuild');
           pass.setPipeline(this.pipeBuildQKVFused);
           pass.setBindGroup(0, bgs.q8BuildQKV!, [s.qkvBuild]);
           pass.dispatchWorkgroups(wgQKV, 1, 1);
 
+          stage('attn');
           pass.setPipeline(this.pipeAttn);
           pass.setBindGroup(0, bgs.attn, [s.attn]);
           pass.dispatchWorkgroups(nHeads, wgTok32, 1);
 
+          stage('wO');
           dispatchQ8(bgs.q8WO!, s.wO, dModel);
 
+          stage('rms2');
           pass.setPipeline(this.pipeRMSF32);
           pass.setBindGroup(0, bgs.q8RmsXB!, [s.rms2]);
           pass.dispatchWorkgroups(nTokens, 1, 1);
 
+          stage('fc1');
           dispatchQ8(bgs.q8Fc1!, s.fc1, dFF);
+          stage('fc2');
           dispatchQ8(bgs.q8Fc2!, s.fc2, dModel);
         }
 
+        stage('finalNorm');
         pass.setPipeline(this.pipeRMSF32);
         pass.setBindGroup(0, bgs.q8RmsX!, [offFinalNorm]);
         pass.dispatchWorkgroups(nTokens, 1, 1);
 
+        stage('head1');
         dispatchQ8(bgs.q8Head1!, offHead1, dModel);
 
+        stage('head2');
         pass.setPipeline(this.pipeLinearF32);
         pass.setBindGroup(0, bgs.q8Head2!, [offHead2]);
         pass.dispatchWorkgroups(1, nTokens, 1);
 
+        stage('decode');
         pass.setPipeline(this.pipeDecode);
         pass.setBindGroup(0, bgs.decode, [offDecode]);
         pass.dispatchWorkgroups(wgTok64, 1, 1);
 
         if (useZeroReadback) {
+          stage('packWorldSH');
           pass.setPipeline(this.pipePackWorldSH);
           pass.setBindGroup(0, bgs.packWorldSH, [offPack]);
           pass.dispatchWorkgroups(Math.ceil(Math.min(nTokens, MAX_RENDER_PATCHES) / 64), 1, 1);
@@ -1836,7 +2194,7 @@ export class RadiantComputeEngine {
 
         this.device.queue.writeBuffer(this.paramsRingBuf, 0, this.paramsCPU.buffer, 0, slot * this.PARAM_STRIDE_BYTES);
 
-        const pass = enc.beginComputePass();
+        const pass = beginPass('forward');
         const wgTok16 = Math.ceil(nTokens / 16);
         const dispatchLinear = (bindGroup: GPUBindGroup, dynOff: number, outDim: number) => {
           pass.setPipeline(this.pipeLinear);
@@ -1915,12 +2273,22 @@ export class RadiantComputeEngine {
       } else {
         enc.copyBufferToBuffer(this.shOutBuf, 0, this.readbackBuf, 0, outBytes);
       }
+      timer?.resolve(enc);
+      const readGpuTiming = async (): Promise<void> => {
+        if (!timer) return;
+        const t = await timer.read();
+        this.lastGpuMs = t.totalMs;
+        this.lastGpuSpanMs = t.spanMs;
+        this.lastGpuStages = t.stages;
+      };
 
       let gpuValidationErr: GPUError | null = null;
       if (this.useTextureLookup && typeof this.device.pushErrorScope === 'function') {
         this.device.pushErrorScope('validation');
       }
       this.device.queue.submit([enc.finish()]);
+      if (v4) v4.commitStemCache();
+      else this.lastForwardInfo = { kernels: 'v3', dispatches: 0, macs: 0, stemCached: false };
       if (this.useTextureLookup && typeof this.device.popErrorScope === 'function') {
         gpuValidationErr = await this.device.popErrorScope();
       }
@@ -1949,6 +2317,7 @@ export class RadiantComputeEngine {
       if (useZeroReadback) {
         await this.device.queue.onSubmittedWorkDone();
         this.lastComputeMs = performance.now() - t0;
+        await readGpuTiming();
         this.activeTokenCount = nTokens;
         this.lastWorldTokens = new Float32Array(tokens.subarray(0, nTokens * TOKEN_STRIDE));
         return this.lastLocalSH;
@@ -1960,6 +2329,7 @@ export class RadiantComputeEngine {
       this.readbackBuf.unmap();
 
       this.lastComputeMs = performance.now() - t0;
+      await readGpuTiming();
       this.activeTokenCount = nTokens;
       this.lastLocalSH = result;
       this.lastWorldTokens = new Float32Array(tokens.subarray(0, nTokens * TOKEN_STRIDE));

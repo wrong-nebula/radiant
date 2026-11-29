@@ -1,0 +1,613 @@
+{
+  "kind": "RADIANT_DEMO_SCENE_REFERENCES",
+  "tracer": "radiant/datagen/warp_tracer.py::trace_scene_patches_warp (NVIDIA Warp BVH, 3 bounces, bounce 0 excluded)",
+  "device": "cuda:0",
+  "warp_version": "1.19.0",
+  "bundle_sha256": "d29cbd79ae62e37a6c78caee16731722209d4cb6580573bd74c157fa5dc19d67",
+  "rays_per_patch_total": 131072,
+  "rays_per_pixel_total": 32768,
+  "rays_per_patch_form_factor": 16384,
+  "seeds": [
+    20261129,
+    77123411
+  ],
+  "o1_physics_gate_rerun": {
+    "gate": "O1_WARP_PHYSICS_CONSERVATION",
+    "passed": true,
+    "white_furnace": {
+      "albedo": [
+        0.75,
+        0.6,
+        0.4
+      ],
+      "emission": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expected_i0": [
+        1.734375,
+        1.176,
+        0.6240000000000001
+      ],
+      "measured_i0": [
+        1.734375,
+        1.1759942770004272,
+        0.6240109801292419
+      ],
+      "i0_max_rel_error": 1.8e-05,
+      "expected_in": [
+        1.15625,
+        0.7839999999999999,
+        0.41600000000000004
+      ],
+      "measured_in": [
+        1.156246304512024,
+        0.7839977145195007,
+        0.41599878668785095
+      ],
+      "in_max_rel_error": 3e-06,
+      "tangent_symmetry_max_abs_error": 9e-06,
+      "bounce0_exclusion_max_abs": 0.0
+    },
+    "cornell_radiosity": {
+      "wall_names": [
+        "floor",
+        "ceiling",
+        "left_red",
+        "right_green",
+        "back",
+        "front"
+      ],
+      "analytical_wall_i0": [
+        [
+          0.35738,
+          0.35339,
+          0.23044
+        ],
+        [
+          0.54149,
+          0.53608,
+          0.3707
+        ],
+        [
+          0.41524,
+          0.46765,
+          0.3332
+        ],
+        [
+          0.47207,
+          0.41267,
+          0.32872
+        ],
+        [
+          0.4072,
+          0.40268,
+          0.26415
+        ],
+        [
+          0.4072,
+          0.40268,
+          0.26415
+        ]
+      ],
+      "measured_wall_i0": [
+        [
+          0.36124,
+          0.35863,
+          0.23464
+        ],
+        [
+          0.53268,
+          0.52479,
+          0.3651
+        ],
+        [
+          0.41123,
+          0.47192,
+          0.33413
+        ],
+        [
+          0.4786,
+          0.41494,
+          0.33283
+        ],
+        [
+          0.41104,
+          0.40885,
+          0.27057
+        ],
+        [
+          0.40931,
+          0.40341,
+          0.26674
+        ]
+      ],
+      "mean_rel_error": 0.011973,
+      "max_abs_error": 0.011289,
+      "left_wall_green_over_red": 1.1476,
+      "right_wall_red_over_green": 1.1534
+    }
+  },
+  "scenes": {
+    "cornell": {
+      "lods": {
+        "auto": {
+          "n_patches": 240,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 48.06,
+          "half_vs_half_i0_rmse": 0.0062196883372962475,
+          "mean_i0_total": [
+            0.6224204301834106,
+            0.5237550139427185,
+            0.3554948568344116
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.33277079463005066,
+          "form_factor_backface_mean": 0.09427159279584885
+        },
+        "fixed32": {
+          "n_patches": 352,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.84,
+          "half_vs_half_i0_rmse": 0.00686423946171999,
+          "mean_i0_total": [
+            0.7187169194221497,
+            0.6033732891082764,
+            0.40853509306907654
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.22688917815685272,
+          "form_factor_backface_mean": 0.09113381057977676
+        },
+        "eco": {
+          "n_patches": 132,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 48.89,
+          "half_vs_half_i0_rmse": 0.006622914224863052,
+          "mean_i0_total": [
+            0.5717194676399231,
+            0.4826967716217041,
+            0.3246634602546692
+          ]
+        },
+        "hero": {
+          "n_patches": 448,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 48.57,
+          "half_vs_half_i0_rmse": 0.00655430369079113,
+          "mean_i0_total": [
+            0.4387943744659424,
+            0.3692478835582733,
+            0.24330560863018036
+          ]
+        }
+      },
+      "n_faces": 11928,
+      "pixels": {
+        "n_pixels": 59636,
+        "width": 320,
+        "height": 190,
+        "gbuffer_sha256": "1f1aeaf2aae87b3093111c81ba12ad287b8124cc11bef8ed7c956f63031bb06d",
+        "half_vs_half_i0_psnr_db": 40.91,
+        "half_vs_half_i0_rmse": 0.013260908424854279,
+        "mean_i0_total": [
+          0.33320152759552,
+          0.27261266112327576,
+          0.16033188998699188
+        ]
+      },
+      "camera": {
+        "pos": [
+          0,
+          2.15,
+          6.2
+        ],
+        "target": [
+          0,
+          1.85,
+          -0.4
+        ],
+        "fovDeg": 48,
+        "width": 320,
+        "height": 190
+      },
+      "description": "Room 1: Classic Cornell Color-Bleed Box",
+      "seconds": 65.89
+    },
+    "vaulted_gallery": {
+      "lods": {
+        "auto": {
+          "n_patches": 320,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 48.99,
+          "half_vs_half_i0_rmse": 0.0050051333382725716,
+          "mean_i0_total": [
+            0.3223748207092285,
+            0.3348105847835541,
+            0.3683214783668518
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.21064338088035583,
+          "form_factor_backface_mean": 0.07544784247875214
+        },
+        "fixed32": {
+          "n_patches": 416,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 49.35,
+          "half_vs_half_i0_rmse": 0.00480204401537776,
+          "mean_i0_total": [
+            0.36547642946243286,
+            0.3754914104938507,
+            0.41652947664260864
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.15902812778949738,
+          "form_factor_backface_mean": 0.07786853611469269
+        },
+        "eco": {
+          "n_patches": 152,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 49.07,
+          "half_vs_half_i0_rmse": 0.005734723061323166,
+          "mean_i0_total": [
+            0.47005853056907654,
+            0.49620452523231506,
+            0.5373969078063965
+          ]
+        },
+        "hero": {
+          "n_patches": 544,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 49.22,
+          "half_vs_half_i0_rmse": 0.004994487389922142,
+          "mean_i0_total": [
+            0.3168095350265503,
+            0.32735875248908997,
+            0.36100053787231445
+          ]
+        }
+      },
+      "n_faces": 9584,
+      "pixels": {
+        "n_pixels": 58855,
+        "width": 320,
+        "height": 190,
+        "gbuffer_sha256": "f0ba4503eab13a17aa7c912224a1d9effb67614304a3676597d859fe3ca652a5",
+        "half_vs_half_i0_psnr_db": 42.33,
+        "half_vs_half_i0_rmse": 0.010210644453763962,
+        "mean_i0_total": [
+          0.2226506471633911,
+          0.21522654592990875,
+          0.2547040283679962
+        ]
+      },
+      "camera": {
+        "pos": [
+          0.4,
+          2.2,
+          6.8
+        ],
+        "target": [
+          0,
+          1.7,
+          -0.8
+        ],
+        "fovDeg": 48,
+        "width": 320,
+        "height": 190
+      },
+      "description": "Room 2: Vaulted Brutalist Gallery with Skylight",
+      "seconds": 72.83
+    },
+    "l_corridor": {
+      "lods": {
+        "auto": {
+          "n_patches": 284,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.62,
+          "half_vs_half_i0_rmse": 0.007722058333456516,
+          "mean_i0_total": [
+            0.5971660614013672,
+            0.42875659465789795,
+            0.28057706356048584
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.28139206767082214,
+          "form_factor_backface_mean": 0.10131814330816269
+        },
+        "fixed32": {
+          "n_patches": 416,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.03,
+          "half_vs_half_i0_rmse": 0.007577135227620602,
+          "mean_i0_total": [
+            0.769307017326355,
+            0.5625203251838684,
+            0.37202173471450806
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.1925026774406433,
+          "form_factor_backface_mean": 0.10773731768131256
+        },
+        "eco": {
+          "n_patches": 156,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.08,
+          "half_vs_half_i0_rmse": 0.0071541680954396725,
+          "mean_i0_total": [
+            0.6006751656532288,
+            0.4333893656730652,
+            0.2843317985534668
+          ]
+        },
+        "hero": {
+          "n_patches": 448,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 46.66,
+          "half_vs_half_i0_rmse": 0.00663007702678442,
+          "mean_i0_total": [
+            0.4545072913169861,
+            0.3171597123146057,
+            0.2040354162454605
+          ]
+        }
+      },
+      "n_faces": 9456,
+      "pixels": {
+        "n_pixels": 60108,
+        "width": 320,
+        "height": 190,
+        "gbuffer_sha256": "47e9c3cffd8bd977eea5a0caebae4559ae24fd086c0ad247a5df2c9a443d06b5",
+        "half_vs_half_i0_psnr_db": 39.3,
+        "half_vs_half_i0_rmse": 0.012631447054445744,
+        "mean_i0_total": [
+          0.30394819378852844,
+          0.18567214906215668,
+          0.10825777798891068
+        ]
+      },
+      "camera": {
+        "pos": [
+          0.6,
+          2.6,
+          7.6
+        ],
+        "target": [
+          0.1,
+          1.6,
+          0
+        ],
+        "fovDeg": 48,
+        "width": 320,
+        "height": 190
+      },
+      "description": "Room 3: L-Corridor, doorway open",
+      "seconds": 56.37
+    },
+    "studio_showcase": {
+      "lods": {
+        "auto": {
+          "n_patches": 248,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.06,
+          "half_vs_half_i0_rmse": 0.006135811097919941,
+          "mean_i0_total": [
+            0.4384717345237732,
+            0.41148003935813904,
+            0.39707720279693604
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.3815915584564209,
+          "form_factor_backface_mean": 0.04290303960442543
+        },
+        "fixed32": {
+          "n_patches": 352,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 46.7,
+          "half_vs_half_i0_rmse": 0.007497026585042477,
+          "mean_i0_total": [
+            0.5889074802398682,
+            0.5521686673164368,
+            0.5332472324371338
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.302022248506546,
+          "form_factor_backface_mean": 0.05599871650338173
+        },
+        "eco": {
+          "n_patches": 112,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 45.62,
+          "half_vs_half_i0_rmse": 0.008523602038621902,
+          "mean_i0_total": [
+            0.505460798740387,
+            0.474949449300766,
+            0.45844969153404236
+          ]
+        },
+        "hero": {
+          "n_patches": 384,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 46.17,
+          "half_vs_half_i0_rmse": 0.005740616004914045,
+          "mean_i0_total": [
+            0.33932873606681824,
+            0.31799840927124023,
+            0.30675509572029114
+          ]
+        }
+      },
+      "n_faces": 15008,
+      "pixels": {
+        "n_pixels": 40199,
+        "width": 320,
+        "height": 190,
+        "gbuffer_sha256": "4369c4960013ada33d9982ad760ff06acbab1d4b505c6ceb320c903f06006ddb",
+        "half_vs_half_i0_psnr_db": 39.13,
+        "half_vs_half_i0_rmse": 0.012158024124801159,
+        "mean_i0_total": [
+          0.19384020566940308,
+          0.18130981922149658,
+          0.17547769844532013
+        ]
+      },
+      "camera": {
+        "pos": [
+          0,
+          2.2,
+          6.4
+        ],
+        "target": [
+          0,
+          1.3,
+          -0.3
+        ],
+        "fovDeg": 48,
+        "width": 320,
+        "height": 190
+      },
+      "description": "Room 4: Studio Showcase",
+      "seconds": 33.97
+    },
+    "cornell_shifted": {
+      "lods": {
+        "auto": {
+          "n_patches": 240,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.49,
+          "half_vs_half_i0_rmse": 0.006220157723873854,
+          "mean_i0_total": [
+            0.6277352571487427,
+            0.4838540256023407,
+            0.3789667785167694
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.3363558351993561,
+          "form_factor_backface_mean": 0.0994672104716301
+        },
+        "fixed32": {
+          "n_patches": 352,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 47.41,
+          "half_vs_half_i0_rmse": 0.006869202945381403,
+          "mean_i0_total": [
+            0.7366307973861694,
+            0.5578367710113525,
+            0.4377104640007019
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.2293335348367691,
+          "form_factor_backface_mean": 0.09467644989490509
+        }
+      },
+      "n_faces": 11928,
+      "pixels": {
+        "n_pixels": 52569,
+        "width": 320,
+        "height": 190,
+        "gbuffer_sha256": "f5fd1f11d1202c5909733c5f226ef964861f350ef82fb335805c3d7ea8ff4cd0",
+        "half_vs_half_i0_psnr_db": 41.27,
+        "half_vs_half_i0_rmse": 0.013455618172883987,
+        "mean_i0_total": [
+          0.3569231629371643,
+          0.22260531783103943,
+          0.20683659613132477
+        ]
+      },
+      "camera": {
+        "pos": [
+          0,
+          2.15,
+          6.2
+        ],
+        "target": [
+          0,
+          1.85,
+          -0.4
+        ],
+        "fovDeg": 48,
+        "width": 320,
+        "height": 190
+      },
+      "description": "Room 1 after the audit edit: crimson wall moved +0.85 m, emerald wall recoloured cobalt",
+      "seconds": 55.69
+    },
+    "l_corridor_occluded": {
+      "lods": {
+        "auto": {
+          "n_patches": 284,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 46.18,
+          "half_vs_half_i0_rmse": 0.007681925781071186,
+          "mean_i0_total": [
+            0.5839939713478088,
+            0.42050227522850037,
+            0.2759808301925659
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.28139033913612366,
+          "form_factor_backface_mean": 0.10133082419633865
+        },
+        "fixed32": {
+          "n_patches": 416,
+          "empty_patches": 0,
+          "half_vs_half_i0_psnr_db": 45.98,
+          "half_vs_half_i0_rmse": 0.007454706355929375,
+          "mean_i0_total": [
+            0.7548625469207764,
+            0.5532122254371643,
+            0.3666820526123047
+          ],
+          "form_factor_row_sum_max": 1.0,
+          "form_factor_row_sum_min": 1.0,
+          "form_factor_escape_mean": 0.19255124032497406,
+          "form_factor_backface_mean": 0.10774597525596619
+        }
+      },
+      "n_faces": 9456,
+      "pixels": {
+        "n_pixels": 60108,
+        "width": 320,
+        "height": 190,
+        "gbuffer_sha256": "a0abdba511aa8782b0e388c272d8b7bffe2f296ecb53a7f794dd45f90253c3e5",
+        "half_vs_half_i0_psnr_db": 37.96,
+        "half_vs_half_i0_rmse": 0.011733820661902428,
+        "mean_i0_total": [
+          0.26492607593536377,
+          0.16309243440628052,
+          0.09614858776330948
+        ]
+      },
+      "camera": {
+        "pos": [
+          0.6,
+          2.6,
+          7.6
+        ],
+        "target": [
+          0.1,
+          1.6,
+          0
+        ],
+        "fovDeg": 48,
+        "width": 320,
+        "height": 190
+      },
+      "description": "Room 3 after the audit edit: sliding door moved +1.65 m to block the doorway",
+      "seconds": 53.51
+    }
+  },
+  "total_seconds": 342.76
+}
