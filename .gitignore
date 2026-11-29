@@ -7,3 +7,4 @@ dist/
 *.log
 colab/.colab_sessions.json
 colab/.colab_sessions.json.lock
+.cache/

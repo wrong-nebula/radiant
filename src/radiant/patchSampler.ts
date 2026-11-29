@@ -44,6 +44,21 @@ export interface LocalObjectTokens {
     metallic?: number;
     emission?: [number, number, number];
   };
+  /** Optional triangle-level clustering detail (only populated when requested; used by verification tooling). */
+  detail?: PatchClusterDetail;
+}
+
+/**
+ * Local-space sample triangles used for clustering plus their per-LOD patch labels.
+ * Lets external tooling (e.g. the reference path tracer) sample points on each patch's true surface.
+ */
+export interface PatchClusterDetail {
+  triCount: number;
+  /** Local-space triangle vertices, 9 floats per triangle (v0, v1, v2). */
+  triVerts: Float32Array;
+  triArea: Float32Array;
+  /** Per-LOD triangle -> patch index labels. */
+  labels: Partial<Record<PatchLOD, Int32Array>>;
 }
 
 interface TriData {
@@ -53,6 +68,8 @@ interface TriData {
   u: Float32Array | null;
   v: Float32Array | null;
   count: number;
+  /** Triangle vertices, 9 floats per triangle. */
+  verts: Float32Array;
 }
 
 function rasterizeTextureMap(map: THREE.Texture | null | undefined): { data: Uint8ClampedArray; size: number } | null {
@@ -192,7 +209,14 @@ function extractLocalTriangles(geometry: THREE.BufferGeometry): TriData {
       nx[i] = 0; ny[i] = 1; nz[i] = 0;
     }
   }
-  return { cx, cy, cz, nx, ny, nz, area, u: triU, v: triV, count };
+  const verts = new Float32Array(count * 9);
+  for (let i = 0; i < count; i++) {
+    const o = i * 9;
+    verts[o] = v0x[i]; verts[o + 1] = v0y[i]; verts[o + 2] = v0z[i];
+    verts[o + 3] = v1x[i]; verts[o + 4] = v1y[i]; verts[o + 5] = v1z[i];
+    verts[o + 6] = v2x[i]; verts[o + 7] = v2y[i]; verts[o + 8] = v2z[i];
+  }
+  return { cx, cy, cz, nx, ny, nz, area, u: triU, v: triV, count, verts };
 }
 
 /**
@@ -241,7 +265,7 @@ function clusterTrianglesToPatches(
   K: number,
   lloydIters: number,
   normalWeight: number,
-): { patches: LocalPatch[]; localRadius: number } {
+): { patches: LocalPatch[]; localRadius: number; labels: Int32Array } {
   const F = tris.count;
 
   let minX = Infinity, minY = Infinity, minZ = Infinity;
@@ -468,7 +492,7 @@ function clusterTrianglesToPatches(
     });
   }
 
-  return { patches, localRadius: Math.max(0.5 * diag, 0.15) };
+  return { patches, localRadius: Math.max(0.5 * diag, 0.15), labels };
 }
 
 /**
@@ -509,20 +533,23 @@ export function sampleMeshMultiLOD(
   objectId: number,
   lloydIters: number = 5,
   normalWeight: number = 0.45,
+  keepDetail: boolean = false,
 ): LocalObjectTokens {
   const tris = extractLocalTriangles(mesh.geometry);
   const matProps = extractMaterialProps(mesh);
   const rawMat: any = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
   const texRaster = tris.u && tris.v ? rasterizeTextureMap(rawMat?.map) : null;
   const lods: Partial<Record<PatchLOD, LocalPatch[]>> = {};
+  const labels: Partial<Record<PatchLOD, Int32Array>> = {};
   let localRadius = 0.5;
   for (const k of LOD_PATCH_COUNTS) {
     const res = clusterTrianglesToPatches(tris, mesh, matProps, texRaster, k, lloydIters, normalWeight);
     lods[k] = res.patches;
+    if (keepDetail) labels[k] = res.labels.slice();
     localRadius = res.localRadius;
   }
   const patches = lods[32]!;
-  return {
+  const out: LocalObjectTokens = {
     objectId,
     mesh,
     patches,
@@ -532,6 +559,10 @@ export function sampleMeshMultiLOD(
     localRadius,
     ...matProps,
   };
+  if (keepDetail) {
+    out.detail = { triCount: tris.count, triVerts: tris.verts, triArea: tris.area, labels };
+  }
+  return out;
 }
 
 const _lodCenter = new THREE.Vector3();
