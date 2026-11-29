@@ -38,12 +38,12 @@ Accuracy against path tracing on the demo rooms (NVIDIA Warp references, same tr
 <!-- BEGIN:readme_accuracy -->
 | Scene (default LOD) | Tokens | Patch PSNR vs path tracing | Image PSNR / SSIM vs path tracing | Ceiling of the patch representation |
 | --- | --- | --- | --- | --- |
-| `cornell` | 240 | 32.00 dB | 18.78 dB / 0.881 | 18.77 dB / 0.885 |
-| `vaulted_gallery` | 320 | 27.22 dB | 25.71 dB / 0.931 | 24.23 dB / 0.934 |
-| `l_corridor` | 284 | 25.20 dB | 18.71 dB / 0.789 | 19.57 dB / 0.830 |
-| `studio_showcase` | 248 | 24.77 dB | 22.16 dB / 0.855 | 23.47 dB / 0.886 |
-| `cornell_shifted` | 240 | 28.98 dB | 18.20 dB / 0.825 | 18.24 dB / 0.832 |
-| `l_corridor_occluded` | 284 | 25.52 dB | 16.66 dB / 0.685 | 16.99 dB / 0.739 |
+| `cornell` | 240 | 32.00 dB | 19.77 dB / 0.893 | 19.89 dB / 0.896 |
+| `vaulted_gallery` | 320 | 27.22 dB | 26.48 dB / 0.933 | 26.19 dB / 0.938 |
+| `l_corridor` | 284 | 25.20 dB | 19.73 dB / 0.802 | 21.83 dB / 0.851 |
+| `studio_showcase` | 248 | 24.77 dB | 23.58 dB / 0.856 | 25.54 dB / 0.893 |
+| `cornell_shifted` | 240 | 28.98 dB | 18.99 dB / 0.836 | 19.08 dB / 0.842 |
+| `l_corridor_occluded` | 284 | 25.52 dB | 18.77 dB / 0.734 | 20.88 dB / 0.809 |
 <!-- END:readme_accuracy -->
 
 Patch-level accuracy on the Three.js-authored rooms is below the held-out figures quoted above except for the Cornell room, and image-space accuracy is limited by the per-object patch representation rather than by the network. [`VERIFICATION.md`](VERIFICATION.md) has the full tables, the Neumann-series stability and energy-conservation results, and the known deviations.

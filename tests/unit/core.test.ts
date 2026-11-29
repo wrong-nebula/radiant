@@ -123,6 +123,27 @@ describe('shading port (radiantGINode diffuse irradiance)', () => {
     const out = shadeDiffuseIrradiance(tokens, sh, [{ patchStart: 0, patchCount: n }], pos, nrm, new Int32Array([0, 0]));
     for (let p = 0; p < 2; p++) for (let k = 0; k < 3; k++) expect(out[p * 3 + k]).toBeCloseTo(c[k], 5);
   });
+
+  it('blends two unequal patches with the fourth-root mean where they face the pixel, the plain mean where they do not', () => {
+    // Two coplanar patches with uniform-hemisphere SH of 1 and 16; the pixel sits exactly between them.
+    const tokens = new Float32Array(2 * 21);
+    const sh = new Float32Array(2 * 12);
+    const b = buildFrisvadBasis(0, 1, 0);
+    [1, 16].forEach((v, i) => {
+      tokens.set([i === 0 ? -0.5 : 0.5, 0, 0, b.tx, b.ty, b.tz, b.bx, b.by, b.bz, b.nx, b.ny, b.nz, 0.25, 0.5, 0.5, 0.5, 0.8, 0, 0, 0, 0], i * 21);
+      for (let k = 0; k < 3; k++) {
+        sh[i * 12 + k] = v;
+        sh[i * 12 + 9 + k] = (2 / 3) * v;
+      }
+    });
+    const pos = new Float32Array([0, 0, 0, 0, 0, 0]);
+    const nrm = new Float32Array([0, 1, 0, 0, 0.5, Math.sqrt(0.75)]); // facing the patches; 60 degrees off
+    const out = shadeDiffuseIrradiance(tokens, sh, [{ patchStart: 0, patchCount: 2 }], pos, nrm, new Int32Array([0, 0]));
+    for (let k = 0; k < 3; k++) {
+      expect(out[k]).toBeCloseTo(((1 + 2) / 2) ** 4, 4); // ((1^(1/4) + 16^(1/4)) / 2)^4 = 5.0625
+      expect(out[3 + k]).toBeCloseTo((1 + 16) / 2, 4);
+    }
+  });
 });
 
 describe('demo-scene tokenization', () => {

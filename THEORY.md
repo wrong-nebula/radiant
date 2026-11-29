@@ -80,6 +80,10 @@ At fragment shading point $(\mathbf{x}, \mathbf{n}_s)$ with reflection vector $\
 $$w_p(\mathbf{x}, \mathbf{n}_s) = \exp\!\left(-\frac{\|\mathbf{x} - \mathbf{p}_p\|^2}{3.0 r_p^2 + 0.06}\right) \cdot \Big(\max(\mathbf{n}_s \cdot N_p, 0)^{2.5} + 0.025\,\text{smoothstep}(0.02, 0.35, \mathbf{n}_s \cdot N_p)\Big) \cdot \exp\!\left(-\frac{((\mathbf{x} - \mathbf{p}_p)\cdot N_p)^2}{0.14}\right)$$
 where $r_p = \max(\sqrt{A_p / \pi}, 0.16\text{ m})$. The softened $\cos^{2.5}$ normal gate and tangent-plane distance penalty eliminate light bleeding across sharp $90^\circ$ corners while keeping curved columns and thin bevels smoothly shaded.
 
+**Outlier-safe blend.** With $E_p$ the Order-1 SH irradiance of patch $p$ evaluated at $\mathbf{n}_s$, $Y(\cdot)$ Rec. 709 luminance and $\langle f \rangle = \sum_p w_p f_p / \sum_p w_p$, the diffuse irradiance is the weighted mean scaled to the weighted fourth-root (power) mean of the patch luminances:
+$$E(\mathbf{x}, \mathbf{n}_s) = g\,\langle E \rangle, \qquad g = 1 - t\left(1 - \min\!\left(\frac{\langle Y(E)^{1/4} \rangle^{4}}{Y(\langle E \rangle)},\, 1\right)\right), \qquad t = \text{smoothstep}\big(0.7,\, 0.95,\, \langle \max(\mathbf{n}_s \cdot N_p, 0) \rangle\big)$$
+By the power-mean inequality $g \le 1$, with $g = 1$ when the contributing patches agree, so constant and slowly varying irradiance is reproduced as before (a 2:1 step between neighbours lowers the midpoint by 4%). A patch that is one or two orders of magnitude brighter than its neighbours, typically surface hidden in a narrow gap next to an emitter, is strongly damped instead of flooding the visible surface around it: a patch 19× brighter than the local value that carries 19% of the weight lifts the plain mean to 4.3× the local value and the scaled mean to 2.1×. The scale is homogeneous (independent of exposure) and costs two `sqrt` per patch. $t$ turns it off where no patch faces the same way as the pixel (thin edges and bevels that have no patch of their own), where the estimate is a cross-face average and the plain mean is the better guess. The same $g$ scales the mean $I_0$ that drives the glossy lobe. `tests/lib/giShading.ts` is the float64 port of this blend used by the image-space accuracy tests.
+
 Per-channel world-space Order-1 SH dominant directions $\hat{\mathbf{d}}_c = \mathbf{I}_{1,\text{world},c} / \max(\|\mathbf{I}_{1,\text{world},c}\|, 10^{-4})$ also drive an energy-conserving directional glossy specular indirect bounce lobe ($\propto \max(\mathbf{r} \cdot \hat{\mathbf{d}}_c, 0)^{s(r)}$), modulated by Fresnel $F_0 = \text{mix}(0.04, \mathbf{a}_{\text{frag}}, m)$ and per-pixel diffuse texture albedo $\mathbf{a}_{\text{frag}} = \mathbf{a}_{\text{base}} \odot \text{texture}(\text{map}, \text{uv})$ before injection into `material.emissiveNode`.
 
 ---
@@ -134,8 +138,8 @@ Per-topology breakdown across the `256` strictly unseen uniform-32 held-out test
 | Verification Check | Measured (Apple M1 Metal 3) | Target Gate | Status |
 | :--- | :---: | :---: | :---: |
 | PyTorch FP16 ↔ WGSL `RDG8` Parity (6 Probes: 4 U32 + 2 Distance-LOD) | **`worst_rmse = 0.00205`** | `<= 0.005` | **PASS** |
-| Live Interactive GI Compute — **Auto Distance LOD (`240` tok)** | **`4.35 ms` GPU time** (timestamp query); `8.08 ms` wall-clock in the audit (`60.4` steady / `60.2` drag fps) | Real-time | **PASS** |
-| Live Interactive GI Compute — **Fixed 32 (`352` tok)** | **`6.10 ms` GPU time** (timestamp query); `10.87 ms` wall-clock in the audit (`63.8` steady / `61.2` drag fps) | Real-time | **PASS** |
+| Live Interactive GI Compute — **Auto Distance LOD (`240` tok)** | **`4.35 ms` GPU time** (timestamp query); `9.57 ms` wall-clock in the audit (`61.1` steady / `60.7` drag fps) | Real-time | **PASS** |
+| Live Interactive GI Compute — **Fixed 32 (`352` tok)** | **`6.10 ms` GPU time** (timestamp query); `15.33 ms` wall-clock in the audit (`62.3` steady / `64.9` drag fps) | Real-time | **PASS** |
 | Console / Page / WGSL Validation / External CDN Errors | **`0`** | `0` | **PASS** |
 | Cornell GI vs. Direct L1 / Live Wall Color-Bleed Shift L1 / Sat 0→180% L1 | `40.09` / `45.34` (`chroma L2 = 0.1729`) / `10.19` | Distinct shift | **PASS** |
 | L-Corridor Doorway Occlusion Live Indirect Drop | **`94.83%`** | Distinct drop | **PASS** |
