@@ -76,37 +76,37 @@ Metric definitions follow the existing held-out gate: values are tone-mapped (Re
 <!-- BEGIN:accuracy_table -->
 | Scene | LOD | Tokens | Patch PSNR 1 / 2 / 3 bounces (dB) | Colour-bleed r | Image PSNR (dB) / SSIM, end to end | Representation ceiling PSNR / SSIM | Network-only PSNR / SSIM | Bounce-radiance PSNR / SSIM | Patch PSNR ≥ 28 dB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `cornell` | auto | 240 | 33.20 / 32.39 / **32.00** | 0.9956 | **18.78** / **0.881** | 18.77 / 0.885 | 34.50 / 0.984 | 21.63 / 0.916 | yes |
-| `cornell` | fixed32 | 352 | 31.36 / 30.53 / **29.71** | 0.9921 | **18.89** / **0.890** | 18.78 / 0.889 | 37.49 / 0.991 | 21.81 / 0.926 | yes |
-| `cornell` | eco | 132 | 29.61 / 28.42 / **27.60** | 0.9923 | **18.38** / **0.866** | 18.15 / 0.875 | 29.01 / 0.983 | 21.05 / 0.905 | no |
-| `cornell` | hero | 448 | 30.22 / 29.53 / **28.93** | 0.9900 | **19.43** / **0.894** | 19.48 / 0.895 | 34.05 / 0.984 | 22.61 / 0.925 | yes |
-| `vaulted_gallery` | auto | 320 | 28.04 / 27.62 / **27.22** | 0.9841 | **25.71** / **0.931** | 24.23 / 0.934 | 29.74 / 0.982 | 27.31 / 0.956 | no |
-| `vaulted_gallery` | fixed32 | 416 | 27.92 / 27.47 / **27.03** | 0.9804 | **26.30** / **0.935** | 24.22 / 0.935 | 31.38 / 0.988 | 27.85 / 0.960 | no |
-| `vaulted_gallery` | eco | 152 | 26.78 / 26.11 / **25.75** | 0.9836 | **24.56** / **0.919** | 22.71 / 0.918 | 27.62 / 0.984 | 26.51 / 0.949 | no |
-| `vaulted_gallery` | hero | 544 | 27.98 / 27.46 / **27.06** | 0.9823 | **27.10** / **0.942** | 25.69 / 0.945 | 31.12 / 0.985 | 28.45 / 0.962 | no |
-| `l_corridor` | auto | 284 | 27.10 / 25.82 / **25.20** | 0.9792 | **18.71** / **0.789** | 19.57 / 0.830 | 23.16 / 0.930 | 20.33 / 0.818 | no |
-| `l_corridor` | fixed32 | 416 | 27.69 / 26.35 / **25.71** | 0.9822 | **18.88** / **0.797** | 19.60 / 0.835 | 23.21 / 0.934 | 20.52 / 0.824 | no |
-| `l_corridor` | eco | 156 | 25.83 / 25.12 / **24.54** | 0.9786 | **17.87** / **0.763** | 18.65 / 0.805 | 22.61 / 0.929 | 19.46 / 0.793 | no |
-| `l_corridor` | hero | 448 | 28.27 / 27.16 / **26.68** | 0.9830 | **19.47** / **0.805** | 21.20 / 0.849 | 23.79 / 0.936 | 21.11 / 0.830 | no |
-| `studio_showcase` | auto | 248 | 27.67 / 25.56 / **24.77** | 0.9762 | **22.16** / **0.855** | 23.47 / 0.886 | 26.72 / 0.941 | 23.13 / 0.871 | no |
-| `studio_showcase` | fixed32 | 352 | 28.56 / 26.38 / **25.42** | 0.9816 | **22.73** / **0.886** | 23.51 / 0.893 | 28.05 / 0.977 | 23.71 / 0.903 | no |
-| `studio_showcase` | eco | 112 | 28.78 / 28.11 / **27.72** | 0.9859 | **21.86** / **0.849** | 22.01 / 0.867 | 30.54 / 0.966 | 22.99 / 0.873 | no |
-| `studio_showcase` | hero | 384 | 30.77 / 28.73 / **27.89** | 0.9868 | **24.28** / **0.876** | 24.90 / 0.889 | 31.09 / 0.971 | 25.19 / 0.894 | no |
-| `cornell_shifted` | auto | 240 | 30.59 / 29.52 / **28.98** | 0.9913 | **18.20** / **0.825** | 18.24 / 0.832 | 33.89 / 0.980 | 21.30 / 0.874 | yes |
-| `cornell_shifted` | fixed32 | 352 | 29.61 / 28.71 / **27.89** | 0.9884 | **18.35** / **0.836** | 18.26 / 0.837 | 36.69 / 0.990 | 21.52 / 0.886 | no |
-| `l_corridor_occluded` | auto | 284 | 28.29 / 26.40 / **25.52** | 0.9808 | **16.66** / **0.685** | 16.99 / 0.739 | 23.48 / 0.918 | 18.51 / 0.711 | no |
-| `l_corridor_occluded` | fixed32 | 416 | 28.45 / 26.64 / **25.63** | 0.9824 | **16.88** / **0.688** | 17.18 / 0.745 | 23.06 / 0.909 | 18.62 / 0.712 | no |
+| `cornell` | auto | 240 | 33.20 / 32.39 / **32.00** | 0.9956 | **19.77** / **0.893** | 19.89 / 0.896 | 35.00 / 0.984 | 23.68 / 0.925 | yes |
+| `cornell` | fixed32 | 352 | 31.36 / 30.53 / **29.71** | 0.9921 | **19.85** / **0.900** | 19.90 / 0.899 | 38.28 / 0.990 | 23.84 / 0.933 | yes |
+| `cornell` | eco | 132 | 29.61 / 28.42 / **27.60** | 0.9923 | **19.42** / **0.877** | 19.48 / 0.887 | 29.06 / 0.983 | 23.06 / 0.916 | no |
+| `cornell` | hero | 448 | 30.22 / 29.53 / **28.93** | 0.9900 | **20.18** / **0.897** | 20.49 / 0.900 | 33.72 / 0.983 | 24.21 / 0.928 | yes |
+| `vaulted_gallery` | auto | 320 | 28.04 / 27.62 / **27.22** | 0.9841 | **26.48** / **0.933** | 26.19 / 0.938 | 30.34 / 0.982 | 28.50 / 0.959 | no |
+| `vaulted_gallery` | fixed32 | 416 | 27.92 / 27.47 / **27.03** | 0.9804 | **27.42** / **0.937** | 26.19 / 0.938 | 32.38 / 0.987 | 29.47 / 0.962 | no |
+| `vaulted_gallery` | eco | 152 | 26.78 / 26.11 / **25.75** | 0.9836 | **25.24** / **0.922** | 24.57 / 0.925 | 28.48 / 0.985 | 27.55 / 0.953 | no |
+| `vaulted_gallery` | hero | 544 | 27.98 / 27.46 / **27.06** | 0.9823 | **28.25** / **0.944** | 28.26 / 0.948 | 31.89 / 0.985 | 30.12 / 0.965 | no |
+| `l_corridor` | auto | 284 | 27.10 / 25.82 / **25.20** | 0.9792 | **19.73** / **0.802** | 21.83 / 0.851 | 23.29 / 0.928 | 21.53 / 0.831 | no |
+| `l_corridor` | fixed32 | 416 | 27.69 / 26.35 / **25.71** | 0.9822 | **19.82** / **0.808** | 21.87 / 0.855 | 23.41 / 0.932 | 21.62 / 0.834 | no |
+| `l_corridor` | eco | 156 | 25.83 / 25.12 / **24.54** | 0.9786 | **18.79** / **0.780** | 20.51 / 0.827 | 22.62 / 0.923 | 20.48 / 0.811 | no |
+| `l_corridor` | hero | 448 | 28.27 / 27.16 / **26.68** | 0.9830 | **20.43** / **0.811** | 23.11 / 0.861 | 23.61 / 0.931 | 22.30 / 0.837 | no |
+| `studio_showcase` | auto | 248 | 27.67 / 25.56 / **24.77** | 0.9762 | **23.58** / **0.856** | 25.54 / 0.893 | 26.65 / 0.939 | 24.69 / 0.873 | no |
+| `studio_showcase` | fixed32 | 352 | 28.56 / 26.38 / **25.42** | 0.9816 | **24.32** / **0.887** | 25.62 / 0.900 | 27.97 / 0.976 | 25.48 / 0.905 | no |
+| `studio_showcase` | eco | 112 | 28.78 / 28.11 / **27.72** | 0.9859 | **23.36** / **0.858** | 24.51 / 0.880 | 30.77 / 0.966 | 24.70 / 0.884 | no |
+| `studio_showcase` | hero | 384 | 30.77 / 28.73 / **27.89** | 0.9868 | **26.22** / **0.878** | 26.86 / 0.891 | 30.66 / 0.969 | 27.32 / 0.897 | no |
+| `cornell_shifted` | auto | 240 | 30.59 / 29.52 / **28.98** | 0.9913 | **18.99** / **0.836** | 19.08 / 0.842 | 33.82 / 0.979 | 23.04 / 0.881 | yes |
+| `cornell_shifted` | fixed32 | 352 | 29.61 / 28.71 / **27.89** | 0.9884 | **19.11** / **0.845** | 19.11 / 0.846 | 36.38 / 0.988 | 23.22 / 0.891 | no |
+| `l_corridor_occluded` | auto | 284 | 28.29 / 26.40 / **25.52** | 0.9808 | **18.77** / **0.734** | 20.88 / 0.809 | 23.51 / 0.907 | 20.80 / 0.762 | no |
+| `l_corridor_occluded` | fixed32 | 416 | 28.45 / 26.64 / **25.63** | 0.9824 | **18.87** / **0.730** | 21.36 / 0.817 | 23.10 / 0.899 | 20.73 / 0.757 | no |
 <!-- END:accuracy_table -->
 
 <!-- BEGIN:accuracy_objects -->
 | Scene (default LOD) | Least accurate objects (patch PSNR) | Most accurate object | Visible irradiance energy, engine ÷ path traced |
 | --- | --- | --- | --- |
-| `cornell` | Short White Plinth (23.0 dB), Sculptural Knot (23.3 dB) | 42.9 dB (Back Wall) | 1.179 |
-| `vaulted_gallery` | Travertine Plinth (22.4 dB), West Column (24.2 dB) | 38.0 dB (Concrete Floor) | 0.982 |
-| `l_corridor` | East Pedestal (18.3 dB), Doorway Pier Front (19.0 dB) | 34.3 dB (Corridor Floor) | 1.082 |
-| `studio_showcase` | Hero Studio Sculpture (19.5 dB), Hero Stage Plinth (20.6 dB) | 30.4 dB (Studio Floor) | 1.275 |
-| `cornell_shifted` | Short White Plinth (22.8 dB), Sculptural Knot (23.4 dB) | 40.1 dB (Emerald Right Wall) | 1.117 |
-| `l_corridor_occluded` | Doorway Pier Front (19.1 dB), Amber West Wall (23.2 dB) | 34.1 dB (Doorway Pier Back) | 1.146 |
+| `cornell` | Short White Plinth (23.0 dB), Sculptural Knot (23.3 dB) | 42.9 dB (Back Wall) | 1.029 |
+| `vaulted_gallery` | Travertine Plinth (22.4 dB), West Column (24.2 dB) | 38.0 dB (Concrete Floor) | 0.914 |
+| `l_corridor` | East Pedestal (18.3 dB), Doorway Pier Front (19.0 dB) | 34.3 dB (Corridor Floor) | 0.970 |
+| `studio_showcase` | Hero Studio Sculpture (19.5 dB), Hero Stage Plinth (20.6 dB) | 30.4 dB (Studio Floor) | 1.186 |
+| `cornell_shifted` | Short White Plinth (22.8 dB), Sculptural Knot (23.4 dB) | 40.1 dB (Emerald Right Wall) | 0.947 |
+| `l_corridor_occluded` | Doorway Pier Front (19.1 dB), Amber West Wall (23.2 dB) | 34.1 dB (Doorway Pier Back) | 0.994 |
 <!-- END:accuracy_objects -->
 
 Held-out scenes (tokenized by the Python pipeline, 1024-spp ground truth):
@@ -124,7 +124,9 @@ What the numbers say:
 
 - On the held-out sets the WebGPU kernels reproduce the published accuracy.
 - On the Three.js-authored demo rooms the network is less accurate than on held-out data. Only the Cornell room clears the 28 dB bar at default LOD; the other three rooms score roughly 25–27 dB. This is a zero-shot gap of the model on these rooms, not a kernel effect: the CPU reference and the GPU agree.
-- In image space the limit is the patch representation, not the network. The representation ceiling sits within about 2 dB of the end-to-end score in every scene, and the network-only comparison is 3–19 dB better than the end-to-end score. Two visible causes: a few dozen patches per object cannot follow irradiance gradients along a wall, and the interpolation lets very bright patches hidden behind a lamp bleed onto the visible ceiling around it (in the Cornell room the visible ceiling comes out more than twice as bright as path tracing).
+- In image space the limit is the patch representation more than the network. The representation ceiling sits within about 3 dB of the end-to-end score in every scene, and the network-only comparison is 3–18 dB better than the end-to-end score.
+- The shader blends an object's patches with a weighted mean whose luminance is scaled to the weighted fourth-root mean of the patch luminances (`THEORY.md` §4). With the plain weighted mean used before, very bright ceiling patches hidden in the 5 cm gap above a lamp box flooded the visible ceiling around it: the visible Cornell ceiling came out 2.2× as bright as path tracing with network values (2.35× with path-traced patch values). It is now 1.3×, and the end-to-end image PSNR is 0.7–2.1 dB higher in every scene and LOD (representation ceiling 0.8–4.2 dB higher), with SSIM equal or higher everywhere. The WebGPU and WebGL2 builds of the shader were rendered into a float target and agree with the CPU port used here to a relative 8·10⁻⁶.
+- What interpolation cannot recover, because a patch value is the average over the whole patch: the patch that straddles a lamp footprint is still too bright for the visible ceiling next to the lamp; floor patches that run under walls and plinths are too dark; and patches that span a partition wall mix the bright and the dark room. In the Cornell room 78% of the remaining squared error is the 0.2 m strip of both side walls that lies in front of the virtual front bounce wall, where path tracing gives exactly zero. A few dozen patches per object also cannot follow irradiance gradients along a wall.
 - The demo gates in `tests/accuracy/gates.json` are locked 0.3 dB / 0.01 SSIM below these measured values. They protect against regressions; they do not assert that the demo rooms meet the 28 dB bar.
 
 ## 2. Neumann-series stability

@@ -3,7 +3,8 @@
  * bilateral normal-gated patch-to-surface interpolation of the Order-1 SH indirect irradiance.
  *
  * This is a line-by-line port of `evalBilateralSH()` (the `diffIrr` output), used to turn per-patch
- * SH into per-pixel irradiance images for image-space accuracy tests.
+ * SH into per-pixel irradiance images for image-space accuracy tests. Any change to the weights or
+ * to the blend must be made in both files.
  */
 import { SH_STRIDE, TOKEN_STRIDE } from '../../src/radiant/shMath.ts';
 
@@ -11,6 +12,12 @@ export interface PatchRange {
   patchStart: number;
   patchCount: number;
 }
+
+/** Rec. 709 luminance weights (same vector as `lumaW` in the node). */
+const LUMA = [0.2126, 0.7152, 0.0722];
+/** Weighted mean normal alignment below / above which the outlier-safe blend is off / fully on. */
+const BLEND_FACING_LO = 0.7;
+const BLEND_FACING_HI = 0.95;
 
 function smoothstep(e0: number, e1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
@@ -54,7 +61,7 @@ export function shadeDiffuseIrradiance(
     let nx = pixNormal[k * 3], ny = pixNormal[k * 3 + 1], nz = pixNormal[k * 3 + 2];
     const nl = Math.hypot(nx, ny, nz) || 1;
     nx /= nl; ny /= nl; nz /= nl;
-    let ar = 0, ag = 0, ab = 0, aw = 0;
+    let ar = 0, ag = 0, ab = 0, aw = 0, aRootY = 0, aFacing = 0;
     for (let j = 0; j < r.patchCount; j++) {
       const p = r.patchStart + j;
       const tb = p * TOKEN_STRIDE;
@@ -71,6 +78,7 @@ export function shadeDiffuseIrradiance(
       const wNorm = ndot * ndot * Math.sqrt(ndot) + smoothstep(0.02, 0.35, ndot) * 0.025;
       const w = wSpatial * wNorm + 1e-7;
       const twoMinusC = 2.0 - Math.min(1, Math.max(0, ndot));
+      let irrY = 0;
       for (let c = 0; c < 3; c++) {
         const i0 = shLocal[sb + c];
         const inC = shLocal[sb + 9 + c];
@@ -79,13 +87,25 @@ export function shadeDiffuseIrradiance(
         if (c === 0) ar += irr * w;
         else if (c === 1) ag += irr * w;
         else ab += irr * w;
+        irrY += irr * LUMA[c];
       }
+      // Outlier-safe blend, part 1: fourth-root of the patch luminance and the normal alignment.
+      aRootY += Math.sqrt(Math.sqrt(irrY)) * w;
+      aFacing += ndot * w;
       aw += w;
     }
     const inv = 1 / Math.max(aw, 1e-6);
-    out[k * 3] = ar * inv;
-    out[k * 3 + 1] = ag * inv;
-    out[k * 3 + 2] = ab * inv;
+    // Outlier-safe blend, part 2: scale the weighted mean so that its luminance equals the weighted
+    // fourth-root mean of the patch luminances (never above the plain mean). Applied in full where
+    // the contributing patches face the same way as the pixel, not at all where none does.
+    const rootY = aRootY * inv;
+    const rootY2 = rootY * rootY;
+    const meanY = (ar * LUMA[0] + ag * LUMA[1] + ab * LUMA[2]) * inv;
+    const facing = smoothstep(BLEND_FACING_LO, BLEND_FACING_HI, aFacing * inv);
+    const gain = 1 + (Math.min((rootY2 * rootY2) / Math.max(meanY, 1e-8), 1) - 1) * facing;
+    out[k * 3] = ar * inv * gain;
+    out[k * 3 + 1] = ag * inv * gain;
+    out[k * 3 + 2] = ab * inv * gain;
   }
   return out;
 }

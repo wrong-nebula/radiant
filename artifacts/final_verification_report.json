@@ -27,15 +27,15 @@
     "O4_pytorch_to_wgsl_parity": {
       "passed": true,
       "worst_rmse": 0.002049,
-      "mean_compute_ms": 17.03
+      "mean_compute_ms": 20.83
     },
     "O5_playwright_m1_and_hygiene": {
       "passed": true,
       "playwright_passed": true,
       "console_errors": 0,
-      "steady_fps": 60.4,
-      "live_drag_fps": 60.2,
-      "local_data_plus_artifacts_mb": 37.589,
+      "steady_fps": 61.1,
+      "live_drag_fps": 60.7,
+      "local_data_plus_artifacts_mb": 37.602,
       "model_bin_mb": 13.189,
       "colab_cumulative_units": 45.5056,
       "colab_sessions_logged": 18,

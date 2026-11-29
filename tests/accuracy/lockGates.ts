@@ -4,7 +4,8 @@
  *   node tests/accuracy/lockGates.ts
  *
  * Reads artifacts/verification/accuracy_demo_scenes.json and rewrites tests/accuracy/gates.json.
- * Run only after an intentional change to the weights, the tokenizer or the references.
+ * Run only after an intentional change to the weights, the tokenizer, the references or the shader's
+ * patch interpolation (src/radiant/radiantGINode.ts + tests/lib/giShading.ts).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { repoPath } from '../lib/paths.ts';

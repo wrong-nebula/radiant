@@ -5,6 +5,8 @@
  * `MeshStandardNodeMaterial` or `MeshPhysicalNodeMaterial`:
  *   - Bilateral Gaussian distance + softened cos^2.5 normal-alignment gating (zero light bleed
  *     across 90-deg creases AND zero dark starvation on curved cylinders or thin edges!)
+ *   - Outlier-safe blend: the weighted mean is scaled to the weighted fourth-root mean of the patch
+ *     luminances, so one very bright patch (a lamp cavity) no longer floods its neighbours
  *   - Per-pixel texture albedo support (`material.map`) & normal-mapped world normals (`normalWorld`)
  *   - Directional glossy specular indirect bounce lobe driven by predicted world-space L1 SH vectors
  *   - Live X-Ray & Split-Screen visualization modes:
@@ -28,6 +30,7 @@ import {
   ivec2,
   length,
   max,
+  min,
   mix,
   normalWorld,
   positionWorld,
@@ -50,6 +53,13 @@ import {
   RadiantComputeEngine,
   WORLD_PATCH_VEC4S,
 } from './RadiantComputeEngine.ts';
+
+/**
+ * Weighted mean alignment between the shading normal and the contributing patch normals below / above
+ * which the outlier-safe luminance blend in `evalBilateralSH()` is off / fully on.
+ */
+const BLEND_FACING_LO = 0.7;
+const BLEND_FACING_HI = 0.95;
 
 export function createRadiantGIUniforms() {
   return {
@@ -111,6 +121,9 @@ export function buildRadiantGINode(
     const accumI1B = vec3(0.0, 0.0, 0.0).toVar();
     const accumErr = float(0.0).toVar();
     const accumW = float(0.0).toVar();
+    const accumRootY = float(0.0).toVar(); // sum of w * (patch irradiance luminance)^(1/4)
+    const accumFacing = float(0.0).toVar(); // sum of w * (shading normal . patch normal)
+    const lumaW = vec3(0.2126, 0.7152, 0.0722);
 
     // Roughness-controlled specular lobe sharpness (sharp on smooth chrome, broad on matte)
     const specExp = mix(float(18.0), float(2.0), roughF.mul(roughF));
@@ -171,12 +184,28 @@ export function buildRadiantGINode(
       accumI1B.addAssign(p5.xyz.mul(w));
       accumErr.addAssign(p5.w.mul(w));
       accumW.addAssign(w);
+      // Outlier-safe blend, part 1: fourth root == sqrt(sqrt()) (still zero pow() inside loop!)
+      accumRootY.addAssign(sqrt(sqrt(dot(irrPatch, lumaW))).mul(w));
+      accumFacing.addAssign(ndot.mul(w));
     });
 
     const invW = float(1.0).div(max(accumW, 1e-6));
-    const diffIrr = accumDiff.mul(invW);
-    const meanI0 = accumI0.mul(invW);
+    const meanIrr = accumDiff.mul(invW);
     const err = accumErr.mul(invW);
+
+    // Outlier-safe blend, part 2: scale the weighted mean so that its luminance equals the weighted
+    // fourth-root mean of the patch luminances (never above the plain mean). A patch that is far brighter
+    // than its neighbours (e.g. the ceiling area hidden in the gap above a lamp box) then no longer floods
+    // the surface around it, while smooth gradients are left as they were. Applied in full where the
+    // contributing patches face the same way as the pixel and not at all where none does (bevels, thin edges).
+    // MUST stay identical to shadeDiffuseIrradiance() in tests/lib/giShading.ts.
+    const rootY = accumRootY.mul(invW);
+    const rootY2 = rootY.mul(rootY);
+    const meanY = dot(meanIrr, lumaW);
+    const facing = smoothstep(float(BLEND_FACING_LO), float(BLEND_FACING_HI), accumFacing.mul(invW));
+    const blendGain = mix(float(1.0), min(rootY2.mul(rootY2).div(max(meanY, 1e-8)), 1.0), facing);
+    const diffIrr = meanIrr.mul(blendGain);
+    const meanI0 = accumI0.mul(invW).mul(blendGain);
 
     // Evaluate directional glossy specular lobe ONCE per pixel (32x fewer pow()/sqrt() ops!)
     const dirR = accumI1R.div(max(length(accumI1R), 1e-4));
