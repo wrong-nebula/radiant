@@ -26,19 +26,19 @@
     },
     "O4_pytorch_to_wgsl_parity": {
       "passed": true,
-      "worst_rmse": 0.002221,
-      "mean_compute_ms": 23.47
+      "worst_rmse": 0.002049,
+      "mean_compute_ms": 20.83
     },
     "O5_playwright_m1_and_hygiene": {
       "passed": true,
       "playwright_passed": true,
       "console_errors": 0,
-      "steady_fps": 60.7,
-      "live_drag_fps": 62.7,
-      "local_data_plus_artifacts_mb": 31.027,
+      "steady_fps": 61.1,
+      "live_drag_fps": 60.7,
+      "local_data_plus_artifacts_mb": 37.602,
       "model_bin_mb": 13.189,
-      "colab_cumulative_units": 45.2352,
-      "colab_sessions_logged": 16,
+      "colab_cumulative_units": 45.5056,
+      "colab_sessions_logged": 18,
       "leaked_managed_colab_vms": [],
       "oracle_sha256_intact": true,
       "oracle_sha256_errors": []

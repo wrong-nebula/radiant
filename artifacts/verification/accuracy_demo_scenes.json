@@ -1,0 +1,2308 @@
+{
+  "kind": "RADIANT_ACCURACY_DEMO_SCENES",
+  "evaluated": "exact FP32 CPU reference of artifacts/radiant_gi_q8.bin (the WebGPU kernels are checked against this reference in gpu_verification.json)",
+  "reference": {
+    "tracer": "NVIDIA Warp 3-bounce patch path tracer (radiant/datagen/warp_tracer.py), bounce 0 excluded",
+    "device": "cuda:0",
+    "rays_per_patch": 131072,
+    "rays_per_pixel": 32768,
+    "o1_physics_gate_passed_in_trace_session": true
+  },
+  "metrics": {
+    "tone_mapping": "Reinhard x/(1+x) then gamma 1/2.2, peak 1.0 (same as the O3 held-out gate)",
+    "patch_psnr": "tone-mapped PSNR of per-patch indirect irradiance I0 (RGB) over all patches",
+    "image": "indirect-irradiance image at the scene camera, 320x190; SSIM = Wang et al. 2004 (11x11 Gaussian, sigma 1.5), windows touching emitter/background pixels excluded",
+    "end_to_end": "network SH + bilateral patch interpolation (as shaded by radiantGINode) vs per-pixel path tracing",
+    "representation": "path-traced patch SH through the same interpolation vs per-pixel path tracing (error floor of the patch representation)",
+    "network_only": "network SH vs path-traced patch SH, both through the same interpolation",
+    "bounce_radiance": "end-to-end comparison of albedo x indirect irradiance, the diffuse bounce radiance the node adds to the frame"
+  },
+  "provenance": {
+    "weights_q8_sha256": "81ccac40c2e72f2fbe8470bbf5e368d2e7d154fab883d834d937061c2680fa39",
+    "weights_fp16_sha256": "e63ebe47c5b1927b9f11d5860c8600a49072ef7c04c52970f094dd0d23e6e849",
+    "demo_references_sha256": "daf6b380ef93ba23cabcdc5f8246dc8f66998ed4638fe5572c05d64f09b27c15"
+  },
+  "gates": {
+    "_comment": "Regression gates for the verification suite. Demo-scene gates are locked slightly below the values measured for the shipped weights (see artifacts/verification/accuracy_demo_scenes.json); the 28 dB held-out bar is the repo's original O3 gate.",
+    "heldout_patch_psnr_db_min": 28,
+    "heldout_color_bleed_r_min": 0.92,
+    "demo": {
+      "cornell:auto": {
+        "patch_psnr_3b_min": 31.7,
+        "image_psnr_min": 19.4,
+        "image_ssim_min": 0.883
+      },
+      "cornell:fixed32": {
+        "patch_psnr_3b_min": 29.4,
+        "image_psnr_min": 19.5,
+        "image_ssim_min": 0.89
+      },
+      "cornell:eco": {
+        "patch_psnr_3b_min": 27.3,
+        "image_psnr_min": 19.1,
+        "image_ssim_min": 0.867
+      },
+      "cornell:hero": {
+        "patch_psnr_3b_min": 28.6,
+        "image_psnr_min": 19.8,
+        "image_ssim_min": 0.886
+      },
+      "vaulted_gallery:auto": {
+        "patch_psnr_3b_min": 26.9,
+        "image_psnr_min": 26.1,
+        "image_ssim_min": 0.923
+      },
+      "vaulted_gallery:fixed32": {
+        "patch_psnr_3b_min": 26.7,
+        "image_psnr_min": 27.1,
+        "image_ssim_min": 0.926
+      },
+      "vaulted_gallery:eco": {
+        "patch_psnr_3b_min": 25.4,
+        "image_psnr_min": 24.9,
+        "image_ssim_min": 0.912
+      },
+      "vaulted_gallery:hero": {
+        "patch_psnr_3b_min": 26.7,
+        "image_psnr_min": 27.9,
+        "image_ssim_min": 0.934
+      },
+      "l_corridor:auto": {
+        "patch_psnr_3b_min": 24.9,
+        "image_psnr_min": 19.4,
+        "image_ssim_min": 0.792
+      },
+      "l_corridor:fixed32": {
+        "patch_psnr_3b_min": 25.4,
+        "image_psnr_min": 19.5,
+        "image_ssim_min": 0.797
+      },
+      "l_corridor:eco": {
+        "patch_psnr_3b_min": 24.2,
+        "image_psnr_min": 18.4,
+        "image_ssim_min": 0.769
+      },
+      "l_corridor:hero": {
+        "patch_psnr_3b_min": 26.3,
+        "image_psnr_min": 20.1,
+        "image_ssim_min": 0.8
+      },
+      "studio_showcase:auto": {
+        "patch_psnr_3b_min": 24.4,
+        "image_psnr_min": 23.2,
+        "image_ssim_min": 0.845
+      },
+      "studio_showcase:fixed32": {
+        "patch_psnr_3b_min": 25.1,
+        "image_psnr_min": 24,
+        "image_ssim_min": 0.877
+      },
+      "studio_showcase:eco": {
+        "patch_psnr_3b_min": 27.4,
+        "image_psnr_min": 23,
+        "image_ssim_min": 0.847
+      },
+      "studio_showcase:hero": {
+        "patch_psnr_3b_min": 27.5,
+        "image_psnr_min": 25.9,
+        "image_ssim_min": 0.868
+      },
+      "cornell_shifted:auto": {
+        "patch_psnr_3b_min": 28.6,
+        "image_psnr_min": 18.6,
+        "image_ssim_min": 0.826
+      },
+      "cornell_shifted:fixed32": {
+        "patch_psnr_3b_min": 27.5,
+        "image_psnr_min": 18.8,
+        "image_ssim_min": 0.835
+      },
+      "l_corridor_occluded:auto": {
+        "patch_psnr_3b_min": 25.2,
+        "image_psnr_min": 18.4,
+        "image_ssim_min": 0.723
+      },
+      "l_corridor_occluded:fixed32": {
+        "patch_psnr_3b_min": 25.3,
+        "image_psnr_min": 18.5,
+        "image_ssim_min": 0.72
+      }
+    }
+  },
+  "summary_auto_lod": [
+    {
+      "scene": "cornell",
+      "patch_psnr_3b_db": 32,
+      "image_end_to_end_psnr_db": 19.77,
+      "image_end_to_end_ssim": 0.8932,
+      "meets_heldout_28db_bar": true
+    },
+    {
+      "scene": "vaulted_gallery",
+      "patch_psnr_3b_db": 27.22,
+      "image_end_to_end_psnr_db": 26.48,
+      "image_end_to_end_ssim": 0.9333,
+      "meets_heldout_28db_bar": false
+    },
+    {
+      "scene": "l_corridor",
+      "patch_psnr_3b_db": 25.2,
+      "image_end_to_end_psnr_db": 19.73,
+      "image_end_to_end_ssim": 0.8023,
+      "meets_heldout_28db_bar": false
+    },
+    {
+      "scene": "studio_showcase",
+      "patch_psnr_3b_db": 24.77,
+      "image_end_to_end_psnr_db": 23.58,
+      "image_end_to_end_ssim": 0.8558,
+      "meets_heldout_28db_bar": false
+    },
+    {
+      "scene": "cornell_shifted",
+      "patch_psnr_3b_db": 28.98,
+      "image_end_to_end_psnr_db": 18.99,
+      "image_end_to_end_ssim": 0.8361,
+      "meets_heldout_28db_bar": true
+    },
+    {
+      "scene": "l_corridor_occluded",
+      "patch_psnr_3b_db": 25.52,
+      "image_end_to_end_psnr_db": 18.77,
+      "image_end_to_end_ssim": 0.7336,
+      "meets_heldout_28db_bar": false
+    }
+  ],
+  "scenes": {
+    "cornell": {
+      "description": "Room 1: Classic Cornell Color-Bleed Box",
+      "lods": {
+        "auto": {
+          "n_tokens": 240,
+          "patch": {
+            "psnr_1b_db": 33.2,
+            "psnr_2b_db": 32.39,
+            "psnr_3b_db": 32,
+            "color_bleed_r": 0.9956,
+            "sh_dir_cosine": 0.9986,
+            "sh_rmse": 0.1724,
+            "i0_rel_energy_error": 0.0918
+          },
+          "image": {
+            "end_to_end_psnr_db": 19.77,
+            "end_to_end_ssim": 0.8932,
+            "representation_psnr_db": 19.89,
+            "representation_ssim": 0.8963,
+            "network_only_psnr_db": 35,
+            "network_only_ssim": 0.9838,
+            "bounce_radiance_end_to_end_psnr_db": 23.68,
+            "bounce_radiance_end_to_end_ssim": 0.9255,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.0291,
+            "ssim_window_coverage": 0.9623,
+            "pixels": 59636
+          },
+          "per_object": [
+            {
+              "name": "Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 36.03
+            },
+            {
+              "name": "Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.13
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 42.92
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.03
+            },
+            {
+              "name": "Crimson Left Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 41.77
+            },
+            {
+              "name": "Emerald Right Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 42.42
+            },
+            {
+              "name": "Ceiling Softbox Lamp",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 37.59
+            },
+            {
+              "name": "Tall White Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 31.87
+            },
+            {
+              "name": "Short White Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 23
+            },
+            {
+              "name": "Sculptural Knot",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 23.34
+            },
+            {
+              "name": "Brushed Metal Sphere",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 27.88
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 31.7,
+            "image_psnr_min": 19.4,
+            "image_ssim_min": 0.883
+          },
+          "meets_heldout_28db_bar": true
+        },
+        "fixed32": {
+          "n_tokens": 352,
+          "patch": {
+            "psnr_1b_db": 31.36,
+            "psnr_2b_db": 30.53,
+            "psnr_3b_db": 29.71,
+            "color_bleed_r": 0.9921,
+            "sh_dir_cosine": 0.9971,
+            "sh_rmse": 0.1658,
+            "i0_rel_energy_error": 0.0917
+          },
+          "image": {
+            "end_to_end_psnr_db": 19.85,
+            "end_to_end_ssim": 0.9005,
+            "representation_psnr_db": 19.9,
+            "representation_ssim": 0.8991,
+            "network_only_psnr_db": 38.28,
+            "network_only_ssim": 0.9899,
+            "bounce_radiance_end_to_end_psnr_db": 23.84,
+            "bounce_radiance_end_to_end_ssim": 0.9335,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.0253,
+            "ssim_window_coverage": 0.9623,
+            "pixels": 59636
+          },
+          "per_object": [
+            {
+              "name": "Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 36.85
+            },
+            {
+              "name": "Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.74
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 41.92
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 33.11
+            },
+            {
+              "name": "Crimson Left Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 43.89
+            },
+            {
+              "name": "Emerald Right Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 43.34
+            },
+            {
+              "name": "Ceiling Softbox Lamp",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 36.5
+            },
+            {
+              "name": "Tall White Plinth",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.2
+            },
+            {
+              "name": "Short White Plinth",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.7
+            },
+            {
+              "name": "Sculptural Knot",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.25
+            },
+            {
+              "name": "Brushed Metal Sphere",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.42
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 29.4,
+            "image_psnr_min": 19.5,
+            "image_ssim_min": 0.89
+          },
+          "meets_heldout_28db_bar": true
+        },
+        "eco": {
+          "n_tokens": 132,
+          "patch": {
+            "psnr_1b_db": 29.61,
+            "psnr_2b_db": 28.42,
+            "psnr_3b_db": 27.6,
+            "color_bleed_r": 0.9923,
+            "sh_dir_cosine": 0.9975,
+            "sh_rmse": 0.5222,
+            "i0_rel_energy_error": 0.3835
+          },
+          "image": {
+            "end_to_end_psnr_db": 19.42,
+            "end_to_end_ssim": 0.8773,
+            "representation_psnr_db": 19.48,
+            "representation_ssim": 0.8867,
+            "network_only_psnr_db": 29.06,
+            "network_only_ssim": 0.9825,
+            "bounce_radiance_end_to_end_psnr_db": 23.06,
+            "bounce_radiance_end_to_end_ssim": 0.9163,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.858,
+            "ssim_window_coverage": 0.9623,
+            "pixels": 59636
+          },
+          "per_object": [
+            {
+              "name": "Floor",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 35.6
+            },
+            {
+              "name": "Ceiling",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 35.32
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 33.74
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 26.71
+            },
+            {
+              "name": "Crimson Left Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 34.9
+            },
+            {
+              "name": "Emerald Right Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 35.16
+            },
+            {
+              "name": "Ceiling Softbox Lamp",
+              "emitter": true,
+              "patches": 8,
+              "psnr_3b_db": 31.65
+            },
+            {
+              "name": "Tall White Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 27.26
+            },
+            {
+              "name": "Short White Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 20.72
+            },
+            {
+              "name": "Sculptural Knot",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 20.47
+            },
+            {
+              "name": "Brushed Metal Sphere",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 26.25
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 27.3,
+            "image_psnr_min": 19.1,
+            "image_ssim_min": 0.867
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "hero": {
+          "n_tokens": 448,
+          "patch": {
+            "psnr_1b_db": 30.22,
+            "psnr_2b_db": 29.53,
+            "psnr_3b_db": 28.93,
+            "color_bleed_r": 0.99,
+            "sh_dir_cosine": 0.9974,
+            "sh_rmse": 0.1452,
+            "i0_rel_energy_error": 0.0835
+          },
+          "image": {
+            "end_to_end_psnr_db": 20.18,
+            "end_to_end_ssim": 0.8969,
+            "representation_psnr_db": 20.49,
+            "representation_ssim": 0.9005,
+            "network_only_psnr_db": 33.72,
+            "network_only_ssim": 0.9833,
+            "bounce_radiance_end_to_end_psnr_db": 24.21,
+            "bounce_radiance_end_to_end_ssim": 0.9284,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.0541,
+            "ssim_window_coverage": 0.9623,
+            "pixels": 59636
+          },
+          "per_object": [
+            {
+              "name": "Floor",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 36.29
+            },
+            {
+              "name": "Ceiling",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 32.47
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 42.85
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 37.2
+            },
+            {
+              "name": "Crimson Left Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 33.41
+            },
+            {
+              "name": "Emerald Right Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 35.96
+            },
+            {
+              "name": "Ceiling Softbox Lamp",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 37.08
+            },
+            {
+              "name": "Tall White Plinth",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 26.3
+            },
+            {
+              "name": "Short White Plinth",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 23.16
+            },
+            {
+              "name": "Sculptural Knot",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 21.86
+            },
+            {
+              "name": "Brushed Metal Sphere",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 20.71
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 28.6,
+            "image_psnr_min": 19.8,
+            "image_ssim_min": 0.886
+          },
+          "meets_heldout_28db_bar": true
+        }
+      }
+    },
+    "vaulted_gallery": {
+      "description": "Room 2: Vaulted Brutalist Gallery with Skylight",
+      "lods": {
+        "auto": {
+          "n_tokens": 320,
+          "patch": {
+            "psnr_1b_db": 28.04,
+            "psnr_2b_db": 27.62,
+            "psnr_3b_db": 27.22,
+            "color_bleed_r": 0.9841,
+            "sh_dir_cosine": 0.9938,
+            "sh_rmse": 0.0975,
+            "i0_rel_energy_error": 0.0459
+          },
+          "image": {
+            "end_to_end_psnr_db": 26.48,
+            "end_to_end_ssim": 0.9333,
+            "representation_psnr_db": 26.19,
+            "representation_ssim": 0.9377,
+            "network_only_psnr_db": 30.34,
+            "network_only_ssim": 0.9819,
+            "bounce_radiance_end_to_end_psnr_db": 28.5,
+            "bounce_radiance_end_to_end_ssim": 0.9585,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9136,
+            "ssim_window_coverage": 0.9564,
+            "pixels": 58855
+          },
+          "per_object": [
+            {
+              "name": "Concrete Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 38.05
+            },
+            {
+              "name": "Left Concrete Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.36
+            },
+            {
+              "name": "Right Concrete Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.86
+            },
+            {
+              "name": "Back Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 34.52
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 27.65
+            },
+            {
+              "name": "Barrel Vault Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.81
+            },
+            {
+              "name": "Skylight Panel",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 34.58
+            },
+            {
+              "name": "Terracotta Bounce Baffle",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 27.6
+            },
+            {
+              "name": "Cobalt Bounce Baffle",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 24.61
+            },
+            {
+              "name": "Travertine Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 22.41
+            },
+            {
+              "name": "Ceramic Gallery Vessel",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 26.84
+            },
+            {
+              "name": "West Column",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 24.23
+            },
+            {
+              "name": "East Column",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 25.71
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 26.9,
+            "image_psnr_min": 26.1,
+            "image_ssim_min": 0.923
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "fixed32": {
+          "n_tokens": 416,
+          "patch": {
+            "psnr_1b_db": 27.92,
+            "psnr_2b_db": 27.47,
+            "psnr_3b_db": 27.03,
+            "color_bleed_r": 0.9804,
+            "sh_dir_cosine": 0.9917,
+            "sh_rmse": 0.0863,
+            "i0_rel_energy_error": 0.0101
+          },
+          "image": {
+            "end_to_end_psnr_db": 27.42,
+            "end_to_end_ssim": 0.9366,
+            "representation_psnr_db": 26.19,
+            "representation_ssim": 0.9384,
+            "network_only_psnr_db": 32.38,
+            "network_only_ssim": 0.9867,
+            "bounce_radiance_end_to_end_psnr_db": 29.47,
+            "bounce_radiance_end_to_end_ssim": 0.9623,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.963,
+            "ssim_window_coverage": 0.9564,
+            "pixels": 58855
+          },
+          "per_object": [
+            {
+              "name": "Concrete Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 38.2
+            },
+            {
+              "name": "Left Concrete Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.7
+            },
+            {
+              "name": "Right Concrete Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.36
+            },
+            {
+              "name": "Back Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 35.41
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.26
+            },
+            {
+              "name": "Barrel Vault Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.87
+            },
+            {
+              "name": "Skylight Panel",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 34.68
+            },
+            {
+              "name": "Terracotta Bounce Baffle",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.81
+            },
+            {
+              "name": "Cobalt Bounce Baffle",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.81
+            },
+            {
+              "name": "Travertine Plinth",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.93
+            },
+            {
+              "name": "Ceramic Gallery Vessel",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.37
+            },
+            {
+              "name": "West Column",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.39
+            },
+            {
+              "name": "East Column",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.62
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 26.7,
+            "image_psnr_min": 27.1,
+            "image_ssim_min": 0.926
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "eco": {
+          "n_tokens": 152,
+          "patch": {
+            "psnr_1b_db": 26.78,
+            "psnr_2b_db": 26.11,
+            "psnr_3b_db": 25.75,
+            "color_bleed_r": 0.9836,
+            "sh_dir_cosine": 0.9898,
+            "sh_rmse": 0.1568,
+            "i0_rel_energy_error": 0.1499
+          },
+          "image": {
+            "end_to_end_psnr_db": 25.24,
+            "end_to_end_ssim": 0.9224,
+            "representation_psnr_db": 24.57,
+            "representation_ssim": 0.9247,
+            "network_only_psnr_db": 28.48,
+            "network_only_ssim": 0.9847,
+            "bounce_radiance_end_to_end_psnr_db": 27.55,
+            "bounce_radiance_end_to_end_ssim": 0.9526,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.8939,
+            "ssim_window_coverage": 0.9564,
+            "pixels": 58855
+          },
+          "per_object": [
+            {
+              "name": "Concrete Floor",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 38.74
+            },
+            {
+              "name": "Left Concrete Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 24.22
+            },
+            {
+              "name": "Right Concrete Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 20.71
+            },
+            {
+              "name": "Back Gallery Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 33.27
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 23.93
+            },
+            {
+              "name": "Barrel Vault Ceiling",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 24.64
+            },
+            {
+              "name": "Skylight Panel",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 33.72
+            },
+            {
+              "name": "Terracotta Bounce Baffle",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 26.57
+            },
+            {
+              "name": "Cobalt Bounce Baffle",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 27.82
+            },
+            {
+              "name": "Travertine Plinth",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 27.97
+            },
+            {
+              "name": "Ceramic Gallery Vessel",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 28.92
+            },
+            {
+              "name": "West Column",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 32.1
+            },
+            {
+              "name": "East Column",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 25.13
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 25.4,
+            "image_psnr_min": 24.9,
+            "image_ssim_min": 0.912
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "hero": {
+          "n_tokens": 544,
+          "patch": {
+            "psnr_1b_db": 27.98,
+            "psnr_2b_db": 27.46,
+            "psnr_3b_db": 27.06,
+            "color_bleed_r": 0.9823,
+            "sh_dir_cosine": 0.9924,
+            "sh_rmse": 0.1016,
+            "i0_rel_energy_error": 0.0377
+          },
+          "image": {
+            "end_to_end_psnr_db": 28.25,
+            "end_to_end_ssim": 0.9441,
+            "representation_psnr_db": 28.26,
+            "representation_ssim": 0.948,
+            "network_only_psnr_db": 31.89,
+            "network_only_ssim": 0.9849,
+            "bounce_radiance_end_to_end_psnr_db": 30.12,
+            "bounce_radiance_end_to_end_ssim": 0.965,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9275,
+            "ssim_window_coverage": 0.9564,
+            "pixels": 58855
+          },
+          "per_object": [
+            {
+              "name": "Concrete Floor",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 35.99
+            },
+            {
+              "name": "Left Concrete Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 32.22
+            },
+            {
+              "name": "Right Concrete Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 28.94
+            },
+            {
+              "name": "Back Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 35.53
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 25.77
+            },
+            {
+              "name": "Barrel Vault Ceiling",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 25.11
+            },
+            {
+              "name": "Skylight Panel",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 34.23
+            },
+            {
+              "name": "Terracotta Bounce Baffle",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.59
+            },
+            {
+              "name": "Cobalt Bounce Baffle",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.47
+            },
+            {
+              "name": "Travertine Plinth",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 22.43
+            },
+            {
+              "name": "Ceramic Gallery Vessel",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 25.09
+            },
+            {
+              "name": "West Column",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.93
+            },
+            {
+              "name": "East Column",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.59
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 26.7,
+            "image_psnr_min": 27.9,
+            "image_ssim_min": 0.934
+          },
+          "meets_heldout_28db_bar": false
+        }
+      }
+    },
+    "l_corridor": {
+      "description": "Room 3: L-Corridor, doorway open",
+      "lods": {
+        "auto": {
+          "n_tokens": 284,
+          "patch": {
+            "psnr_1b_db": 27.1,
+            "psnr_2b_db": 25.82,
+            "psnr_3b_db": 25.2,
+            "color_bleed_r": 0.9792,
+            "sh_dir_cosine": 0.991,
+            "sh_rmse": 0.1495,
+            "i0_rel_energy_error": 0.0973
+          },
+          "image": {
+            "end_to_end_psnr_db": 19.73,
+            "end_to_end_ssim": 0.8023,
+            "representation_psnr_db": 21.83,
+            "representation_ssim": 0.8509,
+            "network_only_psnr_db": 23.29,
+            "network_only_ssim": 0.9282,
+            "bounce_radiance_end_to_end_psnr_db": 21.53,
+            "bounce_radiance_end_to_end_ssim": 0.8307,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9704,
+            "ssim_window_coverage": 0.9735,
+            "pixels": 60108
+          },
+          "per_object": [
+            {
+              "name": "Corridor Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 34.32
+            },
+            {
+              "name": "Corridor Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.35
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.98
+            },
+            {
+              "name": "Amber West Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.23
+            },
+            {
+              "name": "East Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.03
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.5
+            },
+            {
+              "name": "Doorway Pier Back",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 33.2
+            },
+            {
+              "name": "Doorway Pier Front",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 19.03
+            },
+            {
+              "name": "Doorway Lintel",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 31.78
+            },
+            {
+              "name": "Sliding Occluder Door",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 24.14
+            },
+            {
+              "name": "West Chamber Lamp",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 44.51
+            },
+            {
+              "name": "East Chamber Sculpture",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 21.09
+            },
+            {
+              "name": "East Pedestal",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 18.27
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 24.9,
+            "image_psnr_min": 19.4,
+            "image_ssim_min": 0.792
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "fixed32": {
+          "n_tokens": 416,
+          "patch": {
+            "psnr_1b_db": 27.69,
+            "psnr_2b_db": 26.35,
+            "psnr_3b_db": 25.71,
+            "color_bleed_r": 0.9822,
+            "sh_dir_cosine": 0.99,
+            "sh_rmse": 0.2091,
+            "i0_rel_energy_error": 0.1238
+          },
+          "image": {
+            "end_to_end_psnr_db": 19.82,
+            "end_to_end_ssim": 0.8079,
+            "representation_psnr_db": 21.87,
+            "representation_ssim": 0.8549,
+            "network_only_psnr_db": 23.41,
+            "network_only_ssim": 0.932,
+            "bounce_radiance_end_to_end_psnr_db": 21.62,
+            "bounce_radiance_end_to_end_ssim": 0.8342,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9612,
+            "ssim_window_coverage": 0.9735,
+            "pixels": 60108
+          },
+          "per_object": [
+            {
+              "name": "Corridor Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 36.46
+            },
+            {
+              "name": "Corridor Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.9
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.03
+            },
+            {
+              "name": "Amber West Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.23
+            },
+            {
+              "name": "East Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.17
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.58
+            },
+            {
+              "name": "Doorway Pier Back",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.69
+            },
+            {
+              "name": "Doorway Pier Front",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 19.06
+            },
+            {
+              "name": "Doorway Lintel",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 33.61
+            },
+            {
+              "name": "Sliding Occluder Door",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.86
+            },
+            {
+              "name": "West Chamber Lamp",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 41.56
+            },
+            {
+              "name": "East Chamber Sculpture",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.54
+            },
+            {
+              "name": "East Pedestal",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 21.53
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 25.4,
+            "image_psnr_min": 19.5,
+            "image_ssim_min": 0.797
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "eco": {
+          "n_tokens": 156,
+          "patch": {
+            "psnr_1b_db": 25.83,
+            "psnr_2b_db": 25.12,
+            "psnr_3b_db": 24.54,
+            "color_bleed_r": 0.9786,
+            "sh_dir_cosine": 0.9937,
+            "sh_rmse": 0.5375,
+            "i0_rel_energy_error": 0.3703
+          },
+          "image": {
+            "end_to_end_psnr_db": 18.79,
+            "end_to_end_ssim": 0.7796,
+            "representation_psnr_db": 20.51,
+            "representation_ssim": 0.8272,
+            "network_only_psnr_db": 22.62,
+            "network_only_ssim": 0.9235,
+            "bounce_radiance_end_to_end_psnr_db": 20.48,
+            "bounce_radiance_end_to_end_ssim": 0.8106,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.8229,
+            "ssim_window_coverage": 0.9735,
+            "pixels": 60108
+          },
+          "per_object": [
+            {
+              "name": "Corridor Floor",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 31.27
+            },
+            {
+              "name": "Corridor Ceiling",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 28.96
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 27.12
+            },
+            {
+              "name": "Amber West Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 34.69
+            },
+            {
+              "name": "East Gallery Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 31.41
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 25.91
+            },
+            {
+              "name": "Doorway Pier Back",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 31.47
+            },
+            {
+              "name": "Doorway Pier Front",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 17.55
+            },
+            {
+              "name": "Doorway Lintel",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 29.7
+            },
+            {
+              "name": "Sliding Occluder Door",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 24.86
+            },
+            {
+              "name": "West Chamber Lamp",
+              "emitter": true,
+              "patches": 8,
+              "psnr_3b_db": 32.67
+            },
+            {
+              "name": "East Chamber Sculpture",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 22.8
+            },
+            {
+              "name": "East Pedestal",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 18.34
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 24.2,
+            "image_psnr_min": 18.4,
+            "image_ssim_min": 0.769
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "hero": {
+          "n_tokens": 448,
+          "patch": {
+            "psnr_1b_db": 28.27,
+            "psnr_2b_db": 27.16,
+            "psnr_3b_db": 26.68,
+            "color_bleed_r": 0.983,
+            "sh_dir_cosine": 0.9917,
+            "sh_rmse": 0.1262,
+            "i0_rel_energy_error": 0.0797
+          },
+          "image": {
+            "end_to_end_psnr_db": 20.43,
+            "end_to_end_ssim": 0.8109,
+            "representation_psnr_db": 23.11,
+            "representation_ssim": 0.8606,
+            "network_only_psnr_db": 23.61,
+            "network_only_ssim": 0.931,
+            "bounce_radiance_end_to_end_psnr_db": 22.3,
+            "bounce_radiance_end_to_end_ssim": 0.8373,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.0023,
+            "ssim_window_coverage": 0.9735,
+            "pixels": 60108
+          },
+          "per_object": [
+            {
+              "name": "Corridor Floor",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 32.04
+            },
+            {
+              "name": "Corridor Ceiling",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 28.43
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.07
+            },
+            {
+              "name": "Amber West Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.03
+            },
+            {
+              "name": "East Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.32
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 32.11
+            },
+            {
+              "name": "Doorway Pier Back",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.27
+            },
+            {
+              "name": "Doorway Pier Front",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 19.3
+            },
+            {
+              "name": "Doorway Lintel",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 33.22
+            },
+            {
+              "name": "Sliding Occluder Door",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.71
+            },
+            {
+              "name": "West Chamber Lamp",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 42.9
+            },
+            {
+              "name": "East Chamber Sculpture",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 24.99
+            },
+            {
+              "name": "East Pedestal",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 23.88
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 26.3,
+            "image_psnr_min": 20.1,
+            "image_ssim_min": 0.8
+          },
+          "meets_heldout_28db_bar": false
+        }
+      }
+    },
+    "studio_showcase": {
+      "description": "Room 4: Studio Showcase",
+      "lods": {
+        "auto": {
+          "n_tokens": 248,
+          "patch": {
+            "psnr_1b_db": 27.67,
+            "psnr_2b_db": 25.56,
+            "psnr_3b_db": 24.77,
+            "color_bleed_r": 0.9762,
+            "sh_dir_cosine": 0.9841,
+            "sh_rmse": 0.115,
+            "i0_rel_energy_error": 0.0183
+          },
+          "image": {
+            "end_to_end_psnr_db": 23.58,
+            "end_to_end_ssim": 0.8558,
+            "representation_psnr_db": 25.54,
+            "representation_ssim": 0.8932,
+            "network_only_psnr_db": 26.65,
+            "network_only_ssim": 0.9394,
+            "bounce_radiance_end_to_end_psnr_db": 24.69,
+            "bounce_radiance_end_to_end_ssim": 0.873,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.1859,
+            "ssim_window_coverage": 0.6152,
+            "pixels": 40199
+          },
+          "per_object": [
+            {
+              "name": "Studio Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 30.43
+            },
+            {
+              "name": "Studio Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.08
+            },
+            {
+              "name": "Studio Cyclorama Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.84
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 25.29
+            },
+            {
+              "name": "Teal Bounce Card",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 20.73
+            },
+            {
+              "name": "Crimson Bounce Card",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 23.43
+            },
+            {
+              "name": "Key Studio Softbox",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 27.55
+            },
+            {
+              "name": "Hero Stage Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 20.59
+            },
+            {
+              "name": "Hero Studio Sculpture",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 19.51
+            },
+            {
+              "name": "Brass Orb",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 27.76
+            },
+            {
+              "name": "Studio Vessel",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 24.73
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 24.4,
+            "image_psnr_min": 23.2,
+            "image_ssim_min": 0.845
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "fixed32": {
+          "n_tokens": 352,
+          "patch": {
+            "psnr_1b_db": 28.56,
+            "psnr_2b_db": 26.38,
+            "psnr_3b_db": 25.42,
+            "color_bleed_r": 0.9816,
+            "sh_dir_cosine": 0.9821,
+            "sh_rmse": 0.1578,
+            "i0_rel_energy_error": 0.0197
+          },
+          "image": {
+            "end_to_end_psnr_db": 24.32,
+            "end_to_end_ssim": 0.887,
+            "representation_psnr_db": 25.62,
+            "representation_ssim": 0.9,
+            "network_only_psnr_db": 27.97,
+            "network_only_ssim": 0.9761,
+            "bounce_radiance_end_to_end_psnr_db": 25.48,
+            "bounce_radiance_end_to_end_ssim": 0.9048,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.2139,
+            "ssim_window_coverage": 0.6152,
+            "pixels": 40199
+          },
+          "per_object": [
+            {
+              "name": "Studio Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 30.58
+            },
+            {
+              "name": "Studio Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.66
+            },
+            {
+              "name": "Studio Cyclorama Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.96
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.76
+            },
+            {
+              "name": "Teal Bounce Card",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 19.87
+            },
+            {
+              "name": "Crimson Bounce Card",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.57
+            },
+            {
+              "name": "Key Studio Softbox",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 27.85
+            },
+            {
+              "name": "Hero Stage Plinth",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.16
+            },
+            {
+              "name": "Hero Studio Sculpture",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.34
+            },
+            {
+              "name": "Brass Orb",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.89
+            },
+            {
+              "name": "Studio Vessel",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.58
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 25.1,
+            "image_psnr_min": 24,
+            "image_ssim_min": 0.877
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "eco": {
+          "n_tokens": 112,
+          "patch": {
+            "psnr_1b_db": 28.78,
+            "psnr_2b_db": 28.11,
+            "psnr_3b_db": 27.72,
+            "color_bleed_r": 0.9859,
+            "sh_dir_cosine": 0.9803,
+            "sh_rmse": 0.5264,
+            "i0_rel_energy_error": 0.3606
+          },
+          "image": {
+            "end_to_end_psnr_db": 23.36,
+            "end_to_end_ssim": 0.8579,
+            "representation_psnr_db": 24.51,
+            "representation_ssim": 0.8796,
+            "network_only_psnr_db": 30.77,
+            "network_only_ssim": 0.9657,
+            "bounce_radiance_end_to_end_psnr_db": 24.7,
+            "bounce_radiance_end_to_end_ssim": 0.8841,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.8957,
+            "ssim_window_coverage": 0.6152,
+            "pixels": 40199
+          },
+          "per_object": [
+            {
+              "name": "Studio Floor",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 37.69
+            },
+            {
+              "name": "Studio Ceiling",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 31.81
+            },
+            {
+              "name": "Studio Cyclorama Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 36.92
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 28.58
+            },
+            {
+              "name": "Teal Bounce Card",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 26.03
+            },
+            {
+              "name": "Crimson Bounce Card",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 32.08
+            },
+            {
+              "name": "Key Studio Softbox",
+              "emitter": true,
+              "patches": 8,
+              "psnr_3b_db": 30.03
+            },
+            {
+              "name": "Hero Stage Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 19.32
+            },
+            {
+              "name": "Hero Studio Sculpture",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 25.7
+            },
+            {
+              "name": "Brass Orb",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 39.89
+            },
+            {
+              "name": "Studio Vessel",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 32.99
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 27.4,
+            "image_psnr_min": 23,
+            "image_ssim_min": 0.847
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "hero": {
+          "n_tokens": 384,
+          "patch": {
+            "psnr_1b_db": 30.77,
+            "psnr_2b_db": 28.73,
+            "psnr_3b_db": 27.89,
+            "color_bleed_r": 0.9868,
+            "sh_dir_cosine": 0.9869,
+            "sh_rmse": 0.0973,
+            "i0_rel_energy_error": 0.0003
+          },
+          "image": {
+            "end_to_end_psnr_db": 26.22,
+            "end_to_end_ssim": 0.8781,
+            "representation_psnr_db": 26.86,
+            "representation_ssim": 0.8907,
+            "network_only_psnr_db": 30.66,
+            "network_only_ssim": 0.9693,
+            "bounce_radiance_end_to_end_psnr_db": 27.32,
+            "bounce_radiance_end_to_end_ssim": 0.8975,
+            "irradiance_energy_ratio_engine_over_path_traced": 1.0963,
+            "ssim_window_coverage": 0.6152,
+            "pixels": 40199
+          },
+          "per_object": [
+            {
+              "name": "Studio Floor",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 30.35
+            },
+            {
+              "name": "Studio Ceiling",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 31.37
+            },
+            {
+              "name": "Studio Cyclorama Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 33.78
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 64,
+              "psnr_3b_db": 28.9
+            },
+            {
+              "name": "Teal Bounce Card",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 26.07
+            },
+            {
+              "name": "Crimson Bounce Card",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.04
+            },
+            {
+              "name": "Key Studio Softbox",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 29.71
+            },
+            {
+              "name": "Hero Stage Plinth",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 21.64
+            },
+            {
+              "name": "Hero Studio Sculpture",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.18
+            },
+            {
+              "name": "Brass Orb",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 31.06
+            },
+            {
+              "name": "Studio Vessel",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 29.23
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 27.5,
+            "image_psnr_min": 25.9,
+            "image_ssim_min": 0.868
+          },
+          "meets_heldout_28db_bar": false
+        }
+      }
+    },
+    "cornell_shifted": {
+      "description": "Room 1 after the audit edit: crimson wall moved +0.85 m, emerald wall recoloured cobalt",
+      "lods": {
+        "auto": {
+          "n_tokens": 240,
+          "patch": {
+            "psnr_1b_db": 30.59,
+            "psnr_2b_db": 29.52,
+            "psnr_3b_db": 28.98,
+            "color_bleed_r": 0.9913,
+            "sh_dir_cosine": 0.9967,
+            "sh_rmse": 0.1703,
+            "i0_rel_energy_error": 0.101
+          },
+          "image": {
+            "end_to_end_psnr_db": 18.99,
+            "end_to_end_ssim": 0.8361,
+            "representation_psnr_db": 19.08,
+            "representation_ssim": 0.8416,
+            "network_only_psnr_db": 33.82,
+            "network_only_ssim": 0.9789,
+            "bounce_radiance_end_to_end_psnr_db": 23.04,
+            "bounce_radiance_end_to_end_ssim": 0.8808,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9466,
+            "ssim_window_coverage": 0.8401,
+            "pixels": 52569
+          },
+          "per_object": [
+            {
+              "name": "Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.1
+            },
+            {
+              "name": "Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 30.24
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 36.26
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.1
+            },
+            {
+              "name": "Crimson Left Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 39.7
+            },
+            {
+              "name": "Emerald Right Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 40.12
+            },
+            {
+              "name": "Ceiling Softbox Lamp",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 41.04
+            },
+            {
+              "name": "Tall White Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 27.83
+            },
+            {
+              "name": "Short White Plinth",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 22.84
+            },
+            {
+              "name": "Sculptural Knot",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 23.39
+            },
+            {
+              "name": "Brushed Metal Sphere",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 25.53
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 28.6,
+            "image_psnr_min": 18.6,
+            "image_ssim_min": 0.826
+          },
+          "meets_heldout_28db_bar": true
+        },
+        "fixed32": {
+          "n_tokens": 352,
+          "patch": {
+            "psnr_1b_db": 29.61,
+            "psnr_2b_db": 28.71,
+            "psnr_3b_db": 27.89,
+            "color_bleed_r": 0.9884,
+            "sh_dir_cosine": 0.9943,
+            "sh_rmse": 0.1672,
+            "i0_rel_energy_error": 0.1029
+          },
+          "image": {
+            "end_to_end_psnr_db": 19.11,
+            "end_to_end_ssim": 0.8451,
+            "representation_psnr_db": 19.11,
+            "representation_ssim": 0.8458,
+            "network_only_psnr_db": 36.38,
+            "network_only_ssim": 0.9882,
+            "bounce_radiance_end_to_end_psnr_db": 23.22,
+            "bounce_radiance_end_to_end_ssim": 0.8911,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9394,
+            "ssim_window_coverage": 0.8401,
+            "pixels": 52569
+          },
+          "per_object": [
+            {
+              "name": "Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 31.86
+            },
+            {
+              "name": "Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.84
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 34.17
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.18
+            },
+            {
+              "name": "Crimson Left Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 39.22
+            },
+            {
+              "name": "Emerald Right Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 40.59
+            },
+            {
+              "name": "Ceiling Softbox Lamp",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 39.59
+            },
+            {
+              "name": "Tall White Plinth",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.87
+            },
+            {
+              "name": "Short White Plinth",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.94
+            },
+            {
+              "name": "Sculptural Knot",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.24
+            },
+            {
+              "name": "Brushed Metal Sphere",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 24.67
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 27.5,
+            "image_psnr_min": 18.8,
+            "image_ssim_min": 0.835
+          },
+          "meets_heldout_28db_bar": false
+        }
+      }
+    },
+    "l_corridor_occluded": {
+      "description": "Room 3 after the audit edit: sliding door moved +1.65 m to block the doorway",
+      "lods": {
+        "auto": {
+          "n_tokens": 284,
+          "patch": {
+            "psnr_1b_db": 28.29,
+            "psnr_2b_db": 26.4,
+            "psnr_3b_db": 25.52,
+            "color_bleed_r": 0.9808,
+            "sh_dir_cosine": 0.9922,
+            "sh_rmse": 0.1499,
+            "i0_rel_energy_error": 0.093
+          },
+          "image": {
+            "end_to_end_psnr_db": 18.77,
+            "end_to_end_ssim": 0.7336,
+            "representation_psnr_db": 20.88,
+            "representation_ssim": 0.8094,
+            "network_only_psnr_db": 23.51,
+            "network_only_ssim": 0.9069,
+            "bounce_radiance_end_to_end_psnr_db": 20.8,
+            "bounce_radiance_end_to_end_ssim": 0.7625,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9936,
+            "ssim_window_coverage": 0.9735,
+            "pixels": 60108
+          },
+          "per_object": [
+            {
+              "name": "Corridor Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.87
+            },
+            {
+              "name": "Corridor Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.17
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.77
+            },
+            {
+              "name": "Amber West Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.23
+            },
+            {
+              "name": "East Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 30.67
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.67
+            },
+            {
+              "name": "Doorway Pier Back",
+              "emitter": false,
+              "patches": 16,
+              "psnr_3b_db": 34.11
+            },
+            {
+              "name": "Doorway Pier Front",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 19.14
+            },
+            {
+              "name": "Doorway Lintel",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 28.38
+            },
+            {
+              "name": "Sliding Occluder Door",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 29.28
+            },
+            {
+              "name": "West Chamber Lamp",
+              "emitter": true,
+              "patches": 16,
+              "psnr_3b_db": 44.8
+            },
+            {
+              "name": "East Chamber Sculpture",
+              "emitter": false,
+              "patches": 8,
+              "psnr_3b_db": 28.52
+            },
+            {
+              "name": "East Pedestal",
+              "emitter": false,
+              "patches": 4,
+              "psnr_3b_db": 32.26
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 25.2,
+            "image_psnr_min": 18.4,
+            "image_ssim_min": 0.723
+          },
+          "meets_heldout_28db_bar": false
+        },
+        "fixed32": {
+          "n_tokens": 416,
+          "patch": {
+            "psnr_1b_db": 28.45,
+            "psnr_2b_db": 26.64,
+            "psnr_3b_db": 25.63,
+            "color_bleed_r": 0.9824,
+            "sh_dir_cosine": 0.9939,
+            "sh_rmse": 0.2073,
+            "i0_rel_energy_error": 0.1203
+          },
+          "image": {
+            "end_to_end_psnr_db": 18.87,
+            "end_to_end_ssim": 0.7304,
+            "representation_psnr_db": 21.36,
+            "representation_ssim": 0.8167,
+            "network_only_psnr_db": 23.1,
+            "network_only_ssim": 0.8994,
+            "bounce_radiance_end_to_end_psnr_db": 20.73,
+            "bounce_radiance_end_to_end_ssim": 0.7572,
+            "irradiance_energy_ratio_engine_over_path_traced": 0.9632,
+            "ssim_window_coverage": 0.9735,
+            "pixels": 60108
+          },
+          "per_object": [
+            {
+              "name": "Corridor Floor",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 32.69
+            },
+            {
+              "name": "Corridor Ceiling",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.35
+            },
+            {
+              "name": "Back Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.68
+            },
+            {
+              "name": "Amber West Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 23.23
+            },
+            {
+              "name": "East Gallery Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.83
+            },
+            {
+              "name": "Front Bounce Wall",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 27.83
+            },
+            {
+              "name": "Doorway Pier Back",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 29.39
+            },
+            {
+              "name": "Doorway Pier Front",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 19.15
+            },
+            {
+              "name": "Doorway Lintel",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 30.26
+            },
+            {
+              "name": "Sliding Occluder Door",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 22.9
+            },
+            {
+              "name": "West Chamber Lamp",
+              "emitter": true,
+              "patches": 32,
+              "psnr_3b_db": 41.81
+            },
+            {
+              "name": "East Chamber Sculpture",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 25.92
+            },
+            {
+              "name": "East Pedestal",
+              "emitter": false,
+              "patches": 32,
+              "psnr_3b_db": 28.46
+            }
+          ],
+          "gate": {
+            "patch_psnr_3b_min": 25.3,
+            "image_psnr_min": 18.5,
+            "image_ssim_min": 0.72
+          },
+          "meets_heldout_28db_bar": false
+        }
+      }
+    }
+  }
+}

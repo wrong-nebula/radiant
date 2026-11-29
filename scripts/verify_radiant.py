@@ -34,16 +34,32 @@ from radiant.model.export_fp16 import load_radiant_fp16_bin
 from radiant.model.slice0_falsifier import evaluate_model_on_heldout, measure_se3_invariance_drift
 from radiant.model.train_radiant import evaluate_dynamic_occlusion
 
+# Keep in sync with tests/lib/oracle.ts (ORACLE_INPUTS + ORACLE_REPRODUCIBLE + ORACLE_SEALED):
+# both tools read and write the same ORACLE.sha256 manifest.
 ORACLE_FILES = [
+    # Inputs of the verification suite
     "artifacts/radiant_gi_fp16.bin",
+    "artifacts/radiant_gi_q8.bin",
+    "data/heldout_eval_bundle.npz",
+    "data/parity_probes.json",
+    "data/demo_references.npz",
+    # Deterministic CPU verification logs (`npm test` reproduces them byte for byte)
+    "artifacts/verification/accuracy_demo_scenes.json",
+    "artifacts/verification/accuracy_heldout.json",
+    "artifacts/verification/stability_neumann.json",
+    "artifacts/verification/energy_conservation.json",
+    "artifacts/verification/roofline_model.json",
+    # Sealed measurement records
     "artifacts/o1_physics_report.json",
     "artifacts/o2_slice0_report.json",
     "artifacts/o3_heldout_report.json",
     "artifacts/training_summary.json",
     "artifacts/playwright_audit/o4_wgsl_parity_report.json",
     "artifacts/playwright_audit/o5_playwright_report.json",
-    "data/heldout_eval_bundle.npz",
-    "data/parity_probes.json",
+    "artifacts/demo_reference_report.json",
+    "artifacts/verification/gpu_verification.json",
+    "artifacts/verification/gpu_benchmark.json",
+    "artifacts/verification/roofline_probes.json",
     "scripts/playwright_audit.py",
     "scripts/verify_radiant.py",
 ]

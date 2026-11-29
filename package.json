@@ -8,15 +8,29 @@
     "dev": "vite --port 4173",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
+    "test": "vitest run",
+    "verify:gpu": "node tests/gpu/run-verify.mjs",
+    "bench:gpu": "node tests/gpu/run-bench.mjs",
+    "roofline": "node tests/gpu/run-roofline.mjs",
+    "references:export": "node tests/reference/exportBundle.ts",
+    "oracle:check": "node tests/oracle-cli.ts check",
+    "oracle:seal": "node tests/oracle-cli.ts seal",
+    "verify": "npm run typecheck && npm run build && npm run test && npm run verify:gpu && npm run oracle:check"
   },
   "dependencies": {
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "@webgpu/types": "^0.1.74",
+    "playwright": "^1.58.0",
     "typescript": "^5.8.2",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
