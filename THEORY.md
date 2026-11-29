@@ -80,13 +80,17 @@ At fragment shading point $(\mathbf{x}, \mathbf{n}_s)$ with reflection vector $\
 $$w_p(\mathbf{x}, \mathbf{n}_s) = \exp\!\left(-\frac{\|\mathbf{x} - \mathbf{p}_p\|^2}{3.0 r_p^2 + 0.06}\right) \cdot \Big(\max(\mathbf{n}_s \cdot N_p, 0)^{2.5} + 0.025\,\text{smoothstep}(0.02, 0.35, \mathbf{n}_s \cdot N_p)\Big) \cdot \exp\!\left(-\frac{((\mathbf{x} - \mathbf{p}_p)\cdot N_p)^2}{0.14}\right)$$
 where $r_p = \max(\sqrt{A_p / \pi}, 0.16\text{ m})$. The softened $\cos^{2.5}$ normal gate and tangent-plane distance penalty eliminate light bleeding across sharp $90^\circ$ corners while keeping curved columns and thin bevels smoothly shaded.
 
+**Outlier-safe blend.** With $E_p$ the Order-1 SH irradiance of patch $p$ evaluated at $\mathbf{n}_s$, $Y(\cdot)$ Rec. 709 luminance and $\langle f \rangle = \sum_p w_p f_p / \sum_p w_p$, the diffuse irradiance is the weighted mean scaled to the weighted fourth-root (power) mean of the patch luminances:
+$$E(\mathbf{x}, \mathbf{n}_s) = g\,\langle E \rangle, \qquad g = 1 - t\left(1 - \min\!\left(\frac{\langle Y(E)^{1/4} \rangle^{4}}{Y(\langle E \rangle)},\, 1\right)\right), \qquad t = \text{smoothstep}\big(0.7,\, 0.95,\, \langle \max(\mathbf{n}_s \cdot N_p, 0) \rangle\big)$$
+By the power-mean inequality $g \le 1$, with $g = 1$ when the contributing patches agree, so constant and slowly varying irradiance is reproduced as before (a 2:1 step between neighbours lowers the midpoint by 4%). A patch that is one or two orders of magnitude brighter than its neighbours, typically surface hidden in a narrow gap next to an emitter, is strongly damped instead of flooding the visible surface around it: a patch 19× brighter than the local value that carries 19% of the weight lifts the plain mean to 4.3× the local value and the scaled mean to 2.1×. The scale is homogeneous (independent of exposure) and costs two `sqrt` per patch. $t$ turns it off where no patch faces the same way as the pixel (thin edges and bevels that have no patch of their own), where the estimate is a cross-face average and the plain mean is the better guess. The same $g$ scales the mean $I_0$ that drives the glossy lobe. `tests/lib/giShading.ts` is the float64 port of this blend used by the image-space accuracy tests.
+
 Per-channel world-space Order-1 SH dominant directions $\hat{\mathbf{d}}_c = \mathbf{I}_{1,\text{world},c} / \max(\|\mathbf{I}_{1,\text{world},c}\|, 10^{-4})$ also drive an energy-conserving directional glossy specular indirect bounce lobe ($\propto \max(\mathbf{r} \cdot \hat{\mathbf{d}}_c, 0)^{s(r)}$), modulated by Fresnel $F_0 = \text{mix}(0.04, \mathbf{a}_{\text{frag}}, m)$ and per-pixel diffuse texture albedo $\mathbf{a}_{\text{frag}} = \mathbf{a}_{\text{base}} \odot \text{texture}(\text{map}, \text{uv})$ before injection into `material.emissiveNode`.
 
 ---
 
 ## 5. Measured Oracle Verification Tables (v3 A100 Area-Prior Distance-LOD + 1/2/3-Bounce)
 
-All metrics below are measured directly from the locked v3 artifacts generated on **Colab NVIDIA A100-SXM4-40GB** (`64,000` Mixed-LOD training scenes @ `256` spp × 1/2/3 bounces across 11 multi-scale/sunlit architectural topologies + 200 procedural & 5 ephemeral real CC0 watertight meshes with Multi-LOD `4/8/16/32/64` clustering; `256` strictly unseen uniform-32 held-out scenes + `128` strictly unseen Distance-LOD scenes + `16` dynamic occlusion pairs @ `1,024` spp × 3 bounces; `9`-layer `d_model=256`, `8`-head BF16 Transformer with Riemann Area-Prior `+log(A_j)` and 36-ch `[b1, b2, b3]` Neumann bounce head trained for `42,000` steps + EMA, `6,914,836` params = `13.19 MB` FP16 `RDGI` / `6.78 MB` INT8 `RDG8`) and the Apple M1 Metal 3 headless Chromium WebGPU audit (`--enable-unsafe-webgpu`, `32×32` `Q8·F16` GEMM + `f16` FlashAttention).
+All metrics below are measured directly from the locked v3 artifacts generated on **Colab NVIDIA A100-SXM4-40GB** (`64,000` Mixed-LOD training scenes @ `256` spp × 1/2/3 bounces across 11 multi-scale/sunlit architectural topologies + 200 procedural & 5 ephemeral real CC0 watertight meshes with Multi-LOD `4/8/16/32/64` clustering; `256` strictly unseen uniform-32 held-out scenes + `128` strictly unseen Distance-LOD scenes + `16` dynamic occlusion pairs @ `1,024` spp × 3 bounces; `9`-layer `d_model=256`, `8`-head BF16 Transformer with Riemann Area-Prior `+log(A_j)` and 36-ch `[b1, b2, b3]` Neumann bounce head trained for `42,000` steps + EMA, `6,914,836` params = `13.19 MB` FP16 `RDGI` / `6.78 MB` INT8 `RDG8`) and the Apple M1 Metal 3 headless Chromium WebGPU audit (`--enable-unsafe-webgpu`). The O4 / O5 rows below were re-measured with the v4 compute kernels (matrix-form half-float GEMM + block attention, `src/radiant/kernelsV4.ts`); the previous `Q8·F16` kernels remain as the fallback path.
 
 ### O1 — Pre-Generation Warp Patch Tracer Physics Conservation
 
@@ -133,13 +137,22 @@ Per-topology breakdown across the `256` strictly unseen uniform-32 held-out test
 
 | Verification Check | Measured (Apple M1 Metal 3) | Target Gate | Status |
 | :--- | :---: | :---: | :---: |
-| PyTorch FP16 ↔ WGSL `RDG8` Parity (6 Probes: 4 U32 + 2 Distance-LOD) | **`worst_rmse = 0.00222`** | `<= 0.005` | **PASS** |
-| Live Interactive GI Compute — **Auto Distance LOD (`240` tok)** | **`11.22 ms` mean live** (`61.0` steady / `60.1` drag fps) | Real-time | **PASS** |
-| Live Interactive GI Compute — **Fixed 32 (`352` tok)** | **`15.48 ms` mean live** (`63.5` steady / `63.3` drag fps) | Real-time | **PASS** |
+| PyTorch FP16 ↔ WGSL `RDG8` Parity (6 Probes: 4 U32 + 2 Distance-LOD) | **`worst_rmse = 0.00205`** | `<= 0.005` | **PASS** |
+| Live Interactive GI Compute — **Auto Distance LOD (`240` tok)** | **`4.35 ms` GPU time** (timestamp query); `9.57 ms` wall-clock in the audit (`61.1` steady / `60.7` drag fps) | Real-time | **PASS** |
+| Live Interactive GI Compute — **Fixed 32 (`352` tok)** | **`6.10 ms` GPU time** (timestamp query); `15.33 ms` wall-clock in the audit (`62.3` steady / `64.9` drag fps) | Real-time | **PASS** |
 | Console / Page / WGSL Validation / External CDN Errors | **`0`** | `0` | **PASS** |
-| Cornell GI vs. Direct L1 / Live Wall Color-Bleed Shift L1 / Sat 0→180% L1 | `40.08` / `45.34` (`chroma L2 = 0.1731`) / `10.19` | Distinct shift | **PASS** |
-| L-Corridor Doorway Occlusion Live Indirect Drop | **`94.91%`** | Distinct drop | **PASS** |
+| Cornell GI vs. Direct L1 / Live Wall Color-Bleed Shift L1 / Sat 0→180% L1 | `40.09` / `45.34` (`chroma L2 = 0.1729`) / `10.19` | Distinct shift | **PASS** |
+| L-Corridor Doorway Occlusion Live Indirect Drop | **`94.83%`** | Distinct drop | **PASS** |
 | Exported Runtime Binaries (`radiant_gi_q8.bin` / `radiant_gi_fp16.bin`) | **`6.78 MB`** INT8 / **`13.19 MB`** FP16 | `< 20 MB` | **PASS** |
-| Local `data/` + `artifacts/` Disk Total | **`30.3 MB`** (incl. both bins + 15 audit PNGs) | `<= 120 MB` | **PASS** |
-| Colab Compute Units Logged (`colab/budget_ledger.jsonl`) | **`45.24 u`** (`0` active leaked VMs) | `<= 60.0 u` | **PASS** |
+| Local `data/` + `artifacts/` Disk Total | **`37.6 MB`** (incl. both bins, 15 audit PNGs, demo-scene references and verification logs) | `<= 120 MB` | **PASS** |
+| Colab Compute Units Logged (`colab/budget_ledger.jsonl`) | **`45.51 u`** (`0` active leaked VMs) | `<= 60.0 u` | **PASS** |
+
+---
+
+## 6. Compute Cost and Verification of the Shipped Runtime
+
+Two companion documents carry the measured results for the runtime in this repository:
+
+- [`ROOFLINE.md`](ROOFLINE.md): exact multiply-accumulate count of the forward pass, measured peak throughput of the GPU, the resulting latency floor per demo scene, where the v4 kernels stand against it, and the frame-budget mode.
+- [`VERIFICATION.md`](VERIFICATION.md): accuracy on every demo scene against path-traced references (patch PSNR, image PSNR / SSIM), Neumann-series spectral stability, energy conservation, and WebGPU-vs-reference parity, all tied to `ORACLE.sha256`.
 

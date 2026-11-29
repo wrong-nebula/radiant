@@ -1,0 +1,107 @@
+{
+  "_comment": "Regression gates for the verification suite. Demo-scene gates are locked slightly below the values measured for the shipped weights (see artifacts/verification/accuracy_demo_scenes.json); the 28 dB held-out bar is the repo's original O3 gate.",
+  "heldout_patch_psnr_db_min": 28,
+  "heldout_color_bleed_r_min": 0.92,
+  "demo": {
+    "cornell:auto": {
+      "patch_psnr_3b_min": 31.7,
+      "image_psnr_min": 19.4,
+      "image_ssim_min": 0.883
+    },
+    "cornell:fixed32": {
+      "patch_psnr_3b_min": 29.4,
+      "image_psnr_min": 19.5,
+      "image_ssim_min": 0.89
+    },
+    "cornell:eco": {
+      "patch_psnr_3b_min": 27.3,
+      "image_psnr_min": 19.1,
+      "image_ssim_min": 0.867
+    },
+    "cornell:hero": {
+      "patch_psnr_3b_min": 28.6,
+      "image_psnr_min": 19.8,
+      "image_ssim_min": 0.886
+    },
+    "vaulted_gallery:auto": {
+      "patch_psnr_3b_min": 26.9,
+      "image_psnr_min": 26.1,
+      "image_ssim_min": 0.923
+    },
+    "vaulted_gallery:fixed32": {
+      "patch_psnr_3b_min": 26.7,
+      "image_psnr_min": 27.1,
+      "image_ssim_min": 0.926
+    },
+    "vaulted_gallery:eco": {
+      "patch_psnr_3b_min": 25.4,
+      "image_psnr_min": 24.9,
+      "image_ssim_min": 0.912
+    },
+    "vaulted_gallery:hero": {
+      "patch_psnr_3b_min": 26.7,
+      "image_psnr_min": 27.9,
+      "image_ssim_min": 0.934
+    },
+    "l_corridor:auto": {
+      "patch_psnr_3b_min": 24.9,
+      "image_psnr_min": 19.4,
+      "image_ssim_min": 0.792
+    },
+    "l_corridor:fixed32": {
+      "patch_psnr_3b_min": 25.4,
+      "image_psnr_min": 19.5,
+      "image_ssim_min": 0.797
+    },
+    "l_corridor:eco": {
+      "patch_psnr_3b_min": 24.2,
+      "image_psnr_min": 18.4,
+      "image_ssim_min": 0.769
+    },
+    "l_corridor:hero": {
+      "patch_psnr_3b_min": 26.3,
+      "image_psnr_min": 20.1,
+      "image_ssim_min": 0.8
+    },
+    "studio_showcase:auto": {
+      "patch_psnr_3b_min": 24.4,
+      "image_psnr_min": 23.2,
+      "image_ssim_min": 0.845
+    },
+    "studio_showcase:fixed32": {
+      "patch_psnr_3b_min": 25.1,
+      "image_psnr_min": 24,
+      "image_ssim_min": 0.877
+    },
+    "studio_showcase:eco": {
+      "patch_psnr_3b_min": 27.4,
+      "image_psnr_min": 23,
+      "image_ssim_min": 0.847
+    },
+    "studio_showcase:hero": {
+      "patch_psnr_3b_min": 27.5,
+      "image_psnr_min": 25.9,
+      "image_ssim_min": 0.868
+    },
+    "cornell_shifted:auto": {
+      "patch_psnr_3b_min": 28.6,
+      "image_psnr_min": 18.6,
+      "image_ssim_min": 0.826
+    },
+    "cornell_shifted:fixed32": {
+      "patch_psnr_3b_min": 27.5,
+      "image_psnr_min": 18.8,
+      "image_ssim_min": 0.835
+    },
+    "l_corridor_occluded:auto": {
+      "patch_psnr_3b_min": 25.2,
+      "image_psnr_min": 18.4,
+      "image_ssim_min": 0.723
+    },
+    "l_corridor_occluded:fixed32": {
+      "patch_psnr_3b_min": 25.3,
+      "image_psnr_min": 18.5,
+      "image_ssim_min": 0.72
+    }
+  }
+}

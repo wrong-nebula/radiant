@@ -95,6 +95,7 @@ class RadiantShowcaseApp {
   private lastFrameTs = performance.now();
   private currentFps = 60;
   private isDraggingGizmo = false;
+  private gpuTimingEnabled = false;
 
   public ready: Promise<void>;
   private resolveReady!: () => void;
@@ -183,9 +184,16 @@ class RadiantShowcaseApp {
       }
     });
 
+    // True GPU execution time (timestamp-query) for the HUD when the device exposes it.
+    this.gpuTimingEnabled = this.engine.enableGpuTiming(false);
     const badge = document.getElementById('gpu-badge');
     if (badge) {
-      const fmt = this.engine.isQ8Turbo ? (this.engine.hasF16 ? 'Q8·F16' : 'Q8') : 'FP16';
+      const fmt =
+        this.engine.activeKernels === 'v4'
+          ? 'v4·F16'
+          : this.engine.isQ8Turbo
+            ? this.engine.hasF16 ? 'Q8·F16' : 'Q8'
+            : 'FP16';
       if (this.engine.isCPUFallback) {
         badge.textContent = `WebGL2 · ${this.engine.header.nLayers}L CPU GI`;
       } else if (this.engine.useTextureLookup) {
@@ -348,6 +356,33 @@ class RadiantShowcaseApp {
       const nTokens = Math.floor(tokensSrc.length / TOKEN_STRIDE);
       this._rebuildOverlays(tokensSrc, updated, nTokens);
     }
+  }
+
+  /**
+   * Cap the GPU time spent on GI per rendered frame (0 = off). With a budget, each update is split
+   * across frames (v4 kernels) and the new lighting appears when its last slice has run.
+   */
+  public setFrameBudget(ms: number): void {
+    const budget = Math.max(0, ms);
+    this.engine.frameBudgetMs = budget;
+    document.querySelectorAll('#budget-buttons button').forEach((btn) => {
+      btn.classList.toggle('active', Number((btn as HTMLElement).dataset.budget) === budget);
+    });
+  }
+
+  /** GPU timing of the most recent GI update (true GPU time when timestamp-query is available). */
+  public getComputeStats(): Record<string, unknown> {
+    return {
+      kernels: this.engine.activeKernels,
+      gpuTimestampTiming: this.gpuTimingEnabled,
+      nTokens: this.engine.activeTokenCount,
+      lastGpuMs: this.engine.lastGpuMs,
+      lastWallMs: this.engine.lastComputeMs,
+      frameBudgetMs: this.engine.frameBudgetMs,
+      lastSliceCount: this.engine.lastSliceCount,
+      lastSliceGpuMs: this.engine.lastSliceGpuMs.slice(),
+      forward: this.engine.lastForwardInfo,
+    };
   }
 
   public setBounceSaturation(sat: number): void {
@@ -856,6 +891,12 @@ class RadiantShowcaseApp {
       });
     });
 
+    document.querySelectorAll('#budget-buttons button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.setFrameBudget(Number((btn as HTMLElement).dataset.budget));
+      });
+    });
+
     document.getElementById('chk-patches')?.addEventListener('change', (e) => {
       this.setOverlays({ patches: (e.target as HTMLInputElement).checked });
     });
@@ -955,7 +996,13 @@ class RadiantShowcaseApp {
     const elMs = document.getElementById('m-gi-ms');
     const elTok = document.getElementById('m-tokens');
     const elSt = document.getElementById('m-state');
-    if (elMs) elMs.textContent = `${computeMs.toFixed(1)} ms`;
+    // Prefer true GPU time; with a frame budget show the largest per-frame slice.
+    const gpuMs = this.engine?.lastGpuMs ?? -1;
+    const slices = this.engine?.lastSliceGpuMs ?? [];
+    if (elMs) {
+      if (slices.length > 0) elMs.textContent = `${Math.max(...slices).toFixed(2)} ms ×${slices.length}`;
+      else elMs.textContent = `${(gpuMs >= 0 ? gpuMs : computeMs).toFixed(1)} ms`;
+    }
     if (elTok) elTok.textContent = `${nTokens}`;
     if (elSt) elSt.textContent = statusText;
   }
